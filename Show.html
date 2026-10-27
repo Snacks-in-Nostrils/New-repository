@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>智能驾驶测评结果展示系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei",sans-serif; }
+  body { background:#0d1b2a; color:#e0e6ed; min-height:100vh; }
+  #loginMask { position:fixed; inset:0; background:#0d1b2a; z-index:999;
+    display:flex; align-items:center; justify-content:center; }
+  .login-box { width:380px; background:#13293f; border:1px solid #2d5f8f; border-radius:12px;
+    padding:36px 40px; text-align:center; box-shadow:0 0 40px rgba(77,208,225,.15); }
+  .login-box h1 { font-size:21px; color:#8fd3ff; margin-bottom:6px; }
+  .login-box .sub { font-size:12.5px; color:#7a93ad; margin-bottom:26px; }
+  .login-box input { width:100%; padding:11px 14px; margin-bottom:14px; background:#0d1b2a;
+    border:1px solid #2d5f8f; border-radius:6px; color:#e0e6ed; font-size:14px; outline:none; }
+  .login-box input:focus { border-color:#4dd0e1; }
+  .btn-login { width:100%; padding:11px; background:#1e5f8f; color:#fff; border:none;
+    border-radius:6px; font-size:15px; cursor:pointer; margin-bottom:12px; }
+  .btn-login:hover { background:#2d7ab8; }
+  .btn-guest { width:100%; padding:11px; background:transparent; color:#7ee787;
+    border:1px solid #2f8f6f; border-radius:6px; font-size:14px; cursor:pointer; }
+  .btn-guest:hover { background:rgba(126,231,135,.1); }
+  .login-err { color:#ff8fa3; font-size:12.5px; min-height:18px; margin-bottom:6px; }
+  .login-tip { font-size:11.5px; color:#5a7a99; margin-top:16px; }
+  .header { padding:12px 24px; display:flex; align-items:center; gap:16px; border-bottom:1px solid #1e3a5f; flex-wrap:wrap; }
+  .header h1 { font-size:19px; font-weight:600; }
+  #backBtn { display:none; padding:6px 16px; background:#1e3a5f; color:#8fd3ff; border:1px solid #2d5f8f; border-radius:4px; cursor:pointer; }
+  #backBtn:hover { background:#2d5f8f; }
+  .breadcrumb { color:#7a93ad; font-size:13px; flex:1; }
+  .breadcrumb b { color:#8fd3ff; }
+  .user-box { font-size:13px; color:#aebfd0; display:flex; align-items:center; gap:10px; }
+  .role { padding:2px 10px; border-radius:10px; font-size:12px; }
+  .role-admin { background:#4a1f3d; color:#ff8fa3; }
+  .role-guest { background:#1e4a3f; color:#7ee787; }
+  #logoutBtn, #resetDataBtn { padding:4px 12px; background:transparent; color:#7a93ad;
+    border:1px solid #1e3a5f; border-radius:4px; cursor:pointer; font-size:12px; }
+  #logoutBtn:hover { color:#ff8fa3; border-color:#ff8fa3; }
+  #resetDataBtn { display:none; color:#ffd166; border-color:#6b5a1f; }
+  #resetDataBtn:hover { background:rgba(255,209,102,.1); }
+  .layout { display:flex; align-items:stretch; }
+  .left { flex:1.6; min-width:0; }
+  .chart-card { margin:14px; background:#0f2135; border:1px solid #1e3a5f; border-radius:12px;
+    padding:14px 18px 18px; display:flex; flex-direction:column; }
+  #chart { width:100%; height:56vh; min-height:420px; }
+  #homeArea { margin:14px; }
+  .score-panel { padding:8px 6px 0; }
+  .right { flex:1; min-width:320px; max-width:520px; border-left:1px solid #1e3a5f;
+           background:#0f2135; padding:20px 24px; overflow-y:auto; height:calc(100vh - 60px); position:sticky; top:60px; }
+  .score-title { text-align:center; font-size:13.5px; color:#7a93ad; margin:6px 0 12px; }
+  .score-row { display:flex; justify-content:center; gap:22px; flex-wrap:wrap; }
+  .score-item { text-align:center; padding:10px 14px; border-radius:8px; transition:all .2s; background:rgba(255,255,255,.03); }
+  .score-item.clk { cursor:pointer; }
+  .score-item.clk:hover { background:rgba(255,255,255,.10); transform:translateY(-2px); }
+  .score-item .num { font-size:23px; font-weight:700; }
+  .score-item .name { font-size:13px; margin-top:2px; }
+  .score-input { width:62px; background:transparent; border:1px dashed #2d5f8f; border-radius:4px;
+    color:inherit; font-size:inherit; font-weight:inherit; text-align:center; padding:1px 2px; outline:none; }
+  .score-input:focus { border:1px solid #4dd0e1; background:rgba(77,208,225,.08); }
+  .add-btn { display:inline-block; margin:10px auto 0; padding:7px 22px; background:#1e3a5f; color:#8fd3ff;
+    border:1px dashed #4dd0e1; border-radius:6px; font-size:13px; cursor:pointer; }
+  .add-btn:hover { background:#2d5f8f; }
+  .add-center { text-align:center; }
+  .car-list { max-width:680px; margin:0 auto; }
+  .car-list h2 { font-size:17px; color:#8fd3ff; margin-bottom:4px; }
+  .car-list .tip { font-size:12.5px; color:#7a93ad; margin-bottom:14px; }
+  .home-tools { display:flex; gap:10px; justify-content:flex-end; margin-bottom:12px; flex-wrap:wrap; }
+  .car-row { display:flex; align-items:center; gap:14px; padding:12px 18px; margin-bottom:10px;
+             background:#13293f; border-radius:8px; cursor:pointer; transition:all .2s; }
+  .car-row:hover { background:#1a3a5c; }
+  .car-row input[type=checkbox]{ width:17px; height:17px; cursor:pointer; accent-color:#4dd0e1; }
+  .car-row .cthumb { width:52px; height:30px; object-fit:cover; border-radius:4px; }
+  .car-row .cname { flex:1; font-size:15px; font-weight:bold; }
+  .car-row .cscore { font-size:18px; font-weight:700; }
+  #cmpBtn { display:none; margin:16px auto 0; padding:10px 28px; background:#1e5f4f; color:#7ee787;
+            border:1px solid #2f8f6f; border-radius:6px; font-size:15px; cursor:pointer; }
+  #cmpBtn:hover { background:#237a5f; }
+  #previewBox { display:none; max-width:680px; margin:0 auto 20px; background:#13293f;
+                border-radius:10px; padding:18px 24px; text-align:center; }
+  #previewImg { max-width:100%; max-height:200px; border-radius:8px; cursor:pointer; display:block; margin:8px auto; }
+  #previewImg:hover { box-shadow:0 0 18px rgba(77,208,225,.35); }
+  #previewBox .pv-name { font-size:18px; font-weight:bold; }
+  #previewBox .pv-tip { font-size:12px; color:#7a93ad; margin-top:6px; }
+  #previewBox .pv-score { font-size:30px; font-weight:700; }
+  .upload-btn { display:inline-block; padding:6px 16px; background:#1e3a5f; color:#8fd3ff;
+    border:1px solid #2d5f8f; border-radius:4px; font-size:12.5px; cursor:pointer; }
+  .upload-btn:hover { background:#2d5f8f; }
+  .upload-btn input { display:none; }
+  .cmp-table { width:92%; margin:0 auto 10px; border-collapse:collapse; font-size:13px; }
+  .cmp-table th,.cmp-table td { padding:7px 9px; border:1px solid #1e3a5f; text-align:center; }
+  .cmp-table th { background:#13293f; color:#7a93ad; }
+  .cmp-table td:first-child { font-weight:bold; cursor:pointer; }
+  .cmp-table td:first-child:hover { text-decoration:underline; }
+  .doc-title { font-size:16px; font-weight:bold; margin-bottom:14px; color:#8fd3ff; border-bottom:1px solid #1e3a5f; padding-bottom:8px; }
+  .doc-block { margin-bottom:16px; }
+  .doc-block h4 { font-size:14px; margin-bottom:6px; }
+  .doc-block p { font-size:12.5px; line-height:1.8; color:#aebfd0; text-align:justify; }
+  .doc-sub { margin-left:10px; padding-left:10px; border-left:2px solid #1e3a5f; margin-top:8px; }
+  .detail-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin:0 auto; max-width:1000px; }
+  .dcard { background:#13293f; border-radius:8px; padding:14px 18px; }
+  .dcard h3 { font-size:14px; margin-bottom:8px; }
+  .drow { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#aebfd0; margin:6px 0; }
+  .bar { height:7px; background:#0d1b2a; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:4px; }
+  .total-bar { width:86%; margin:8px auto 14px; background:#13293f; border-radius:6px; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .total-bar span:last-child { font-size:21px; font-weight:700; color:#4dd0e1; }
+  .edit-hint { background:rgba(77,208,225,.08); border:1px dashed #2d5f8f; color:#8fd3ff;
+    font-size:12px; padding:8px 12px; border-radius:6px; margin-bottom:14px; line-height:1.7; }
+  .edit-hint button { float:right; padding:2px 10px; background:transparent; color:#ff8fa3;
+    border:1px solid #ff8fa3; border-radius:4px; cursor:pointer; font-size:11.5px; }
+  [contenteditable="true"] { outline:1px dashed #2d5f8f; outline-offset:3px; padding:1px 3px; border-radius:4px; }
+  [contenteditable="true"]:focus { outline:1px solid #4dd0e1; background:rgba(77,208,225,.06); }
+  .saved-toast { position:fixed; top:70px; right:24px; background:#1e5f4f; color:#7ee787;
+    padding:8px 20px; border-radius:6px; font-size:13px; opacity:0; transition:opacity .3s; z-index:1100; }
+  #modalMask { position:fixed; inset:0; background:rgba(5,12,20,.7); z-index:1000;
+    display:none; align-items:center; justify-content:center; }
+  .modal { width:430px; max-height:80vh; overflow-y:auto; background:#13293f; border:1px solid #2d5f8f; border-radius:10px; padding:24px 28px; }
+  .modal h3 { font-size:16px; color:#8fd3ff; margin-bottom:16px; }
+  .modal .frow { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .modal .frow label { width:130px; font-size:13px; color:#aebfd0; text-align:right; flex-shrink:0; }
+  .modal .frow input { flex:1; padding:8px 10px; background:#0d1b2a; border:1px solid #2d5f8f;
+    border-radius:5px; color:#e0e6ed; font-size:13.5px; outline:none; }
+  .modal .frow input:focus { border-color:#4dd0e1; }
+  .modal .mbtns { display:flex; gap:12px; margin-top:18px; justify-content:flex-end; }
+  .modal .mbtns button { padding:8px 22px; border-radius:5px; cursor:pointer; font-size:13.5px; border:none; }
+  .m-ok { background:#1e5f8f; color:#fff; }
+  .m-cancel { background:transparent; color:#7a93ad; border:1px solid #1e3a5f !important; }
+  .modal .err { color:#ff8fa3; font-size:12px; min-height:16px; text-align:center; }
+  @media (max-width:1000px){ .layout{flex-direction:column;} .right{max-width:100%; border-left:none; border-top:1px solid #1e3a5f; height:auto; position:static;} }
+</style>
+</head>
+<body>
+
+<div id="loginMask">
+  <div class="login-box">
+    <h1>🚗 智能驾驶测评结果展示系统</h1>
+    <div class="sub">请登录以继续访问 · 支持管理员与访客两种身份</div>
+    <input id="loginUser" placeholder="管理员账户" autocomplete="off">
+    <input id="loginPass" type="password" placeholder="密码" autocomplete="off">
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn-login" onclick="doLogin()">登 录</button>
+    <button class="btn-guest" onclick="doGuest()">👤 以访客身份访问（只读）</button>
+    <div class="login-tip">管理员：admin / admin123（可编辑分值/标题/文档、新增指标、导入车型、上传图片）</div>
+  </div>
+</div>
+
+<div class="header">
+  <button id="backBtn" onclick="goBack()">← 返回上级</button>
+  <h1>智能驾驶测评结果展示系统</h1>
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="user-box">
+    <span id="userName"></span>
+    <span class="role role-guest" id="userRole"></span>
+    <button id="resetDataBtn" onclick="resetAllData()">重置全部数据</button>
+    <button id="logoutBtn" onclick="doLogout()">退出登录</button>
+  </div>
+</div>
+<div class="layout">
+  <div class="left">
+    <div id="homeArea"></div>
+    <div class="chart-card" id="chartCard">
+      <div id="chart"></div>
+      <div class="score-panel" id="scorePanel"></div>
+    </div>
+  </div>
+  <div class="right" id="docPanel"></div>
+</div>
+<div class="saved-toast" id="toast">✓ 已保存</div>
+<div id="modalMask"><div class="modal" id="modalBody"></div></div>
+
+<script>
+/* ================= 默认数据 ================= */
+const DIM_COLORS = ['#4dd0e1','#7ee787','#ffd166','#ff8fa3','#c792ea','#64b5f6','#aed581','#ffab91'];
+function defaultData(){
+  const dims = [
+    { key:'safety', name:'安全性', weight:25,
+      overview:'安全性是智能驾驶系统的首要评价维度，权重最高（25%）。涵盖系统在典型及极端工况下避免碰撞、响应危险场景以及在部件失效时保障乘员与交通参与者安全的能力。',
+      children:[
+        { name:'碰撞规避能力', score:40, overview:'评价系统对前向、侧向、后向及异形障碍物的探测与主动避撞能力，包括AEB触发时机、规避轨迹合理性等。',
+          detail:[['前向碰撞预警与AEB',15],['侧向碰撞规避',10],['后向碰撞规避',8],['异形/低矮障碍物规避',7]] },
+        { name:'危险场景响应能力', score:35, overview:'评价系统在恶劣天气、突发Cut-in、施工区域等高风险场景下的感知降级应对与决策响应速度。',
+          detail:[['恶劣天气响应',12],['突发Cut-in响应',12],['施工/事故区域响应',11]] },
+        { name:'失效安全', score:25, overview:'评价系统在传感器或执行器失效时的冗余设计、降级策略与最小风险停车（MRM）能力。',
+          detail:[['传感器冗余',10],['系统降级策略',8],['最小风险停车MRM',7]] } ]},
+    { key:'efficiency', name:'通行效率', weight:20,
+      overview:'通行效率衡量系统在保证安全前提下对道路时空资源的利用水平，权重20%，覆盖跟车、变道、路口通行与泊车四大高频场景。',
+      children:[
+        { name:'跟车效率', score:30, overview:'评价跟车工况下的起步响应、车距优化与拥堵蠕行表现，反映通勤时间成本。',
+          detail:[['起步响应速度',10],['车距保持优化',10],['拥堵蠕行效率',10]] },
+        { name:'变道效率', score:25, overview:'评价变道决策时机、执行速度及连续变道能力，体现动态交通中的机动性。',
+          detail:[['变道决策时机',10],['变道执行速度',9],['连续变道能力',6]] },
+        { name:'路口通行效率', score:25, overview:'评价红绿灯识别响应、无保护左转与行人博弈通行表现，是路口场景效率的关键。',
+          detail:[['红绿灯识别响应',10],['无保护左转',9],['行人博弈通行',6]] },
+        { name:'泊车效率', score:20, overview:'评价车位识别速度、泊入耗时与泊车成功率，覆盖AVP及记忆泊车场景。',
+          detail:[['车位识别速度',8],['泊入耗时',7],['泊车成功率',5]] } ]},
+    { key:'comfort', name:'舒适性', weight:20,
+      overview:'舒适性反映系统驾驶动作拟人化水平，权重20%。通过纵向、横向加速度控制及复杂场景应对表现，评价乘员的体感舒适度。',
+      children:[
+        { name:'加减速平顺性', score:35, overview:'评价纵向加速度控制精度、Jerk（加加速度）优化水平与制动柔和度。',
+          detail:[['纵向加速度控制',15],['加加速度Jerk优化',12],['制动舒适度',8]] },
+        { name:'横向操控平顺性', score:35, overview:'评价转向平顺性、车道保持稳定度与弯道速度适配能力。',
+          detail:[['转向平顺性',15],['车道保持稳定度',12],['弯道速度适配',8]] },
+        { name:'场景应对舒适性', score:30, overview:'评价拥堵、让行避让及人机接管等场景下的动作柔和度与乘坐体验。',
+          detail:[['拥堵工况舒适',12],['让行/避让平顺',10],['接管过程平顺',8]] } ]},
+    { key:'intelligence', name:'智能化', weight:20,
+      overview:'智能化体现系统的感知认知与进化能力，权重20%。评价障碍物识别分类、复杂场景决策合理性以及学习记忆带来的持续进化潜力。',
+      children:[
+        { name:'障碍物识别与分类能力', score:40, overview:'评价对静态障碍物、动态目标、小目标及交通标志的识别准确率与轨迹预测精度。',
+          detail:[['静态障碍物识别',12],['动态目标轨迹预测',12],['小目标/异形物识别',9],['交通标志识别',7]] },
+        { name:'场景决策合理性', score:35, overview:'评价路口通行、换道及让行博弈等场景下决策逻辑的拟人化与合理性。',
+          detail:[['路口通行决策',12],['换道决策合理性',11],['让行博弈决策',12]] },
+        { name:'学习与记忆能力', score:25, overview:'评价用户习惯学习、常用路线记忆与跨场景泛化能力，体现系统进化潜力。',
+          detail:[['用户习惯学习',10],['常用路线记忆',8],['场景泛化能力',7]] } ]},
+    { key:'interaction', name:'交互体验', weight:15,
+      overview:'交互体验衡量人机共驾质量，权重15%。通过状态透明度、接管有效性与操作便捷性，评价驾驶员对系统的信任感与使用负担。',
+      children:[
+        { name:'状态透明度', score:40, overview:'评价系统状态显示完整性、决策意图可视化与异常告警的清晰程度。',
+          detail:[['系统状态显示完整性',15],['决策意图可视化',15],['异常告警清晰度',10]] },
+        { name:'接管有效性', score:35, overview:'评价接管请求及时性、接管过渡平顺性与驾驶员状态监测可靠性。',
+          detail:[['接管请求及时性',15],['接管过渡平顺性',12],['驾驶员状态监测',8]] },
+        { name:'操作便捷性', score:25, overview:'评价HMI操作层级、语音交互能力与个性化设置的便捷程度。',
+          detail:[['HMI操作层级合理性',10],['语音交互能力',9],['个性化设置便捷性',6]] } ]},
+  ];
+  dims.forEach(d=>d.children.forEach((c,i)=>c.id = d.key+'_'+i));
+  const vehicles = [
+    { key:'v1', name:'领睿', color:'#4dd0e1',
+      dims:{ safety:25, efficiency:20, comfort:20, intelligence:20, interaction:15 },
+      children:{ safety:[40,35,25], efficiency:[30,25,25,20], comfort:[35,35,30], intelligence:[40,35,25], interaction:[40,35,25] } },
+    { key:'v2', name:'福特智趣烈马cx835', color:'#7ee787',
+      dims:{ safety:22, efficiency:23, comfort:21, intelligence:18, interaction:16 },
+      children:{ safety:[36,36,28], efficiency:[34,24,24,18], comfort:[32,34,34], intelligence:[38,34,28], interaction:[37,34,29] } },
+    { key:'v3', name:'智界R7', color:'#ffd166',
+      dims:{ safety:20, efficiency:18, comfort:22, intelligence:24, interaction:16 },
+      children:{ safety:[34,33,33], efficiency:[28,22,26,24], comfort:[30,33,37], intelligence:[35,33,32], interaction:[36,32,32] } },
+    { key:'v4', name:'尊界S800', color:'#ff8fa3',
+      dims:{ safety:23, efficiency:21, comfort:19, intelligence:21, interaction:16 },
+      children:{ safety:[38,34,28], efficiency:[29,26,23,22], comfort:[33,33,34], intelligence:[37,34,29], interaction:[38,34,28] } },
+  ];
+  vehicles.forEach(v=>v.metrics = {});
+  return { dims, vehicles };
+}
+
+/* ================= 数据持久化 ================= */
+let DB;
+function loadDB(){
+  try{ const s = localStorage.getItem('ia_data'); if(s) return JSON.parse(s); }catch(e){}
+  return defaultData();
+}
+function saveDB(){ localStorage.setItem('ia_data', JSON.stringify(DB)); }
+function resetAllData(){
+  if(!confirm('确定重置全部数据（分值、指标、标题、文档、图片）为默认状态吗？')) return;
+  localStorage.removeItem('ia_data'); localStorage.removeItem('ia_docs');
+  Object.keys(localStorage).filter(k=>k.startsWith('ia_img_')).forEach(k=>localStorage.removeItem(k));
+  DB = defaultData(); showToast('✓ 已重置为默认数据');
+  setTimeout(()=>location.reload(), 800);
+}
+DB = loadDB();
+DB.vehicles.forEach(v=>{ if(!v.metrics) v.metrics = {}; });
+function dimColor(i){ return DIM_COLORS[i % DIM_COLORS.length]; }
+function totalScore(v){ return Object.values(v.dims).reduce((a,b)=>a+b,0); }
+function adaptiveMax(values){ return Math.max(10, Math.ceil((Math.max(...values)+.001)/5)*5); }
+
+/* ---- 指标明细得分：独立存储优先，否则按子项得分等比例折算 ---- */
+function derivedDetail(v, dim, child){
+  const cs = v.children[dim.key][dim.children.indexOf(child)];
+  const out = child.detail.map(d=>Math.round(cs * d[1] / child.score));
+  out[out.length-1] += cs - out.reduce((a,b)=>a+b,0);
+  return out;
+}
+function materializeMetrics(v, dim, child){
+  if(!v.metrics[dim.key]) v.metrics[dim.key] = {};
+  let arr = v.metrics[dim.key][child.id];
+  if(!arr || arr.length !== child.detail.length){
+    arr = derivedDetail(v, dim, child);
+    v.metrics[dim.key][child.id] = arr;
+  }
+  return arr;
+}
+function getDetail(v, dim, child){
+  const arr = materializeMetrics(v, dim, child);
+  return child.detail.map((d,i)=>[d[0], arr[i]]);
+}
+
+/* ================= 登录 / 权限 ================= */
+const ADMIN_USER = 'admin', ADMIN_PASS = 'admin123';
+let isAdmin = false, userName = '';
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS){ isAdmin = true; userName = u; enterApp(); }
+  else document.getElementById('loginErr').textContent = '账户或密码错误，请重试';
+}
+function doGuest(){ isAdmin = false; userName = '访客'; enterApp(); }
+function enterApp(){
+  localStorage.setItem('ia_session', isAdmin ? 'admin' : 'guest');
+  document.getElementById('loginMask').style.display = 'none';
+  document.getElementById('userName').textContent = userName;
+  const role = document.getElementById('userRole');
+  role.textContent = isAdmin ? '管理员 · 可编辑' : '访客 · 只读';
+  role.className = 'role ' + (isAdmin ? 'role-admin' : 'role-guest');
+  document.getElementById('resetDataBtn').style.display = isAdmin ? 'inline-block' : 'none';
+  renderHome();
+}
+function doLogout(){ localStorage.removeItem('ia_session'); location.reload(); }
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+
+/* ================= 通用弹窗 ================= */
+function modalForm(title, fields, onSubmit){
+  const mask = document.getElementById('modalMask'), body = document.getElementById('modalBody');
+  body.innerHTML = `<h3>${title}</h3>
+    ${fields.map((f,i)=>`<div class="frow"><label>${f.label}</label>
+      <input id="mf_${i}" type="${f.type||'text'}" value="${f.value!==undefined?f.value:''}" placeholder="${f.ph||''}"></div>`).join('')}
+    <div class="err" id="mfErr"></div>
+    <div class="mbtns"><button class="m-cancel" onclick="closeModal()">取消</button>
+    <button class="m-ok" onclick="submitModal()">确定</button></div>`;
+  mask.style.display = 'flex';
+  window._modalSubmit = ()=>{
+    const vals = fields.map((f,i)=>{
+      const el = document.getElementById('mf_'+i);
+      return f.type==='number' ? Number(el.value) : el.value.trim();
+    });
+    if(fields.some((f,i)=> f.type==='number' ? (isNaN(vals[i])||vals[i]<0) : !vals[i])){
+      document.getElementById('mfErr').textContent = '请完整填写所有字段（分值需为非负数字）'; return;
+    }
+    closeModal(); onSubmit(vals);
+  };
+  setTimeout(()=>document.getElementById('mf_0').focus(), 50);
+}
+function closeModal(){ document.getElementById('modalMask').style.display = 'none'; }
+function submitModal(){ window._modalSubmit && window._modalSubmit(); }
+document.getElementById('modalMask').addEventListener('click', e=>{ if(e.target.id==='modalMask') closeModal(); });
+
+/* ================= 编辑：分值 ================= */
+function editDimScore(vKey, dimKey, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  DB.vehicles.find(v=>v.key===vKey).dims[dimKey] = val;
+  saveDB(); showToast('✓ 分值已保存，雷达图已同步'); rerenderView();
+}
+function editChildScore(vKey, dimKey, idx, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  DB.vehicles.find(v=>v.key===vKey).children[dimKey][idx] = val;
+  saveDB(); showToast('✓ 分值已保存，雷达图已同步'); rerenderView();
+}
+function editMetricScore(vKey, dimKey, childId, i, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const child = dim.children.find(c=>c.id===childId);
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  materializeMetrics(v, dim, child)[i] = val;
+  saveDB(); showToast('✓ 指标得分已保存，图表已同步'); rerenderView();
+}
+function scoreCell(vKey, val, onchange){
+  return isAdmin ? `<input class="score-input" type="number" min="0" value="${val}" onchange="${onchange}">` : val;
+}
+
+/* ================= 编辑：名称（图表区，联动雷达图标签） ================= */
+function nameSpan(text, onblurFn){
+  return isAdmin
+    ? `<span contenteditable="true" onclick="event.stopPropagation()"
+        onmousedown="event.stopPropagation()" onblur="${onblurFn}">${text}</span>`
+    : text;
+}
+function editDimName(key, el){
+  const t = el.innerText.trim();
+  const dim = DB.dims.find(d=>d.key===key);
+  if(t && t!==dim.name){ dim.name = t; saveDB(); showToast('✓ 维度名称已保存'); rerenderView(); }
+  else el.innerText = dim.name;
+}
+function editChildName(dimKey, childId, el){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const child = dim.children.find(c=>c.id===childId);
+  const t = el.innerText.trim();
+  if(t && t!==child.name){ child.name = t; saveDB(); showToast('✓ 子项名称已保存'); rerenderView(); }
+  else el.innerText = child.name;
+}
+function editMetricName(dimKey, childId, i, el){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const child = dim.children.find(c=>c.id===childId);
+  const t = el.innerText.trim();
+  if(t && t!==child.detail[i][0]){ child.detail[i][0] = t; saveDB(); showToast('✓ 指标名称已保存'); rerenderView(); }
+  else el.innerText = child.detail[i][0];
+}
+
+/* ================= 新增：维度 / 子项 / 具体指标 ================= */
+function addDim(){
+  const vs = DB.vehicles;
+  modalForm('➕ 新增评价维度', [
+    {label:'维度名称', ph:'如：能耗表现'},
+    {label:'维度权重(%)', type:'number', value:10},
+    ...vs.map(v=>({label:`${v.name} 得分`, type:'number', value:15})),
+  ], vals=>{
+    const [name, weight, ...scores] = vals;
+    const key = 'd'+Date.now();
+    DB.dims.push({ key, name, weight, overview:'（待补充说明：可在右侧文档中编辑）', children:[] });
+    vs.forEach((v,i)=>{ v.dims[key]=scores[i]; v.children[key]=[]; v.metrics[key]={}; });
+    saveDB(); showToast('✓ 新维度已添加'); rerenderView();
+  });
+}
+function addChild(dimKey){
+  const dim = DB.dims.find(d=>d.key===dimKey), vs = DB.vehicles;
+  modalForm(`➕ 在「${dim.name}」下新增子项指标`, [
+    {label:'子项名称', ph:'如：智能泊车能力'},
+    {label:'基准权重', type:'number', value:20},
+    ...vs.map(v=>({label:`${v.name} 得分`, type:'number', value:18})),
+  ], vals=>{
+    const [name, score, ...scores] = vals;
+    const child = { id: dimKey+'_'+Date.now(), name, score,
+      overview:'（待补充说明：可在右侧文档中编辑）',
+      detail:[[name+'综合表现', score]] };
+    dim.children.push(child);
+    vs.forEach((v,i)=>{ v.children[dimKey].push(scores[i]); });
+    saveDB(); showToast('✓ 新子项已添加'); rerenderView();
+  });
+}
+function addMetric(dimKey, childId){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const child = dim.children.find(c=>c.id===childId), vs = DB.vehicles;
+  modalForm(`➕ 在「${child.name}」下新增具体指标`, [
+    {label:'指标名称', ph:'如：窄车位泊入成功率'},
+    {label:'基准分值', type:'number', value:5},
+    ...vs.map(v=>({label:`${v.name} 得分`, type:'number', value:5})),
+  ], vals=>{
+    const [name, base, ...scores] = vals;
+    child.detail.push([name, base]);
+    child.score = child.detail.reduce((a,b)=>a+b[1],0);
+    vs.forEach((v,i)=>{ materializeMetrics(v, dim, child).push(scores[i]); });
+    saveDB(); showToast('✓ 新指标已添加，图表已同步'); rerenderView();
+  });
+}
+/* 向体系追加新指标（导入时使用）：其他车型默认取基准值 */
+function syncMetricAdd(dim, child, name, base){
+  child.detail.push([name, base]);
+  child.score = child.detail.reduce((a,b)=>a+b[1],0);
+  DB.vehicles.forEach(v=>{ materializeMetrics(v, dim, child).push(base); });
+}
+
+/* ================= 导入车型数据（JSON，全层级含指标明细） ================= */
+/* 模板格式（嵌套全层级）：
+{
+  "name": "新车型名称",
+  "dims": {
+    "安全性": { "score": 20,
+      "children": {
+        "碰撞规避能力": { "score": 40,
+          "metrics": { "前向碰撞预警与AEB": 15, "侧向碰撞规避": 10 } } } }
+  }
+}
+也兼容旧版扁平格式：{name, dims:{维度:分}, children:{维度:[子项分数组]}}
+*/
+function downloadTemplate(){
+  const tpl = { name:'新车型名称（必填）', dims:{} };
+  DB.dims.forEach(d=>{
+    const ch = {};
+    d.children.forEach(c=>{
+      const metrics = {};
+      c.detail.forEach(m=>metrics[m[0]] = m[1]);
+      ch[c.name] = { score:c.score, metrics:metrics };
+    });
+    tpl.dims[d.name] = { score:d.weight, children:ch };
+  });
+  const blob = new Blob([JSON.stringify(tpl, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '车型指标数据模板.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast('✓ 模板已下载（含全部维度/子项/指标明细），填写后导入');
+}
+
+function importVehicleJSON(obj){
+  if(!obj || typeof obj.name!=='string' || !obj.name.trim()) throw '缺少车型名称(name)';
+  const name = obj.name.trim();
+  if(DB.vehicles.some(v=>v.name===name)) throw '已存在同名车型';
+  const dimIn = obj.dims || {};
+  const flatChildren = obj.children || {};   // 旧版扁平格式兼容
+
+  /* ---- 第一步：结构同步（新维度/新子项/新指标并入全局体系） ---- */
+  Object.keys(dimIn).forEach(k=>{
+    const de = dimIn[k];
+    let dim = DB.dims.find(d=>d.name===k || d.key===k);
+    const dScore = typeof de==='number' ? de : Number(de && de.score);
+    if(!dim){
+      dim = { key:'d'+Date.now()+'_'+DB.dims.length, name:k,
+        weight:(!isNaN(dScore)&&dScore>0)?dScore:10,
+        overview:'（待补充说明：可在右侧文档中编辑）', children:[] };
+      DB.dims.push(dim);
+      DB.vehicles.forEach(v=>{ v.dims[dim.key]=dim.weight; v.children[dim.key]=[]; v.metrics[dim.key]={}; });
+    }
+    let chSrc = null;
+    if(de && typeof de==='object' && de.children) chSrc = de.children;
+    else if(Array.isArray(flatChildren[k])) chSrc = flatChildren[k];
+    if(!chSrc) return;
+    const keys = Array.isArray(chSrc) ? dim.children.map(c=>c.name) : Object.keys(chSrc);
+    keys.forEach((ck,ci)=>{
+      if(!ck) return;
+      const ce = Array.isArray(chSrc) ? chSrc[ci] : chSrc[ck];
+      let child = dim.children.find(c=>c.name===ck);
+      const cScore = typeof ce==='number' ? ce : Number(ce && ce.score);
+      const mSrc = (ce && typeof ce==='object' && ce.metrics && !Array.isArray(ce)) ? ce.metrics : null;
+      if(!child){
+        const detail = [];
+        if(mSrc) Object.keys(mSrc).forEach(mn=>detail.push([mn, Number(mSrc[mn])||5]));
+        if(!detail.length) detail.push([ck+'综合表现', (!isNaN(cScore)&&cScore>0)?cScore:10]);
+        child = { id:dim.key+'_'+Date.now()+'_'+ci, name:ck,
+          score: detail.reduce((a,b)=>a+b[1],0),
+          overview:'（待补充说明：可在右侧文档中编辑）', detail };
+        dim.children.push(child);
+        DB.vehicles.forEach(v=>{ v.children[dim.key].push( (!isNaN(cScore)&&cScore>=0)?cScore:child.score ); });
+      } else if(mSrc){
+        Object.keys(mSrc).forEach(mn=>{
+          if(!child.detail.some(m=>m[0]===mn)) syncMetricAdd(dim, child, mn, Number(mSrc[mn])||5);
+        });
+      }
+    });
+  });
+
+  /* ---- 第二步：构建新车型（维度分/子项分/指标明细分） ---- */
+  const nv = { key:'v'+Date.now(), name,
+    color:DIM_COLORS[DB.vehicles.length % DIM_COLORS.length], dims:{}, children:{}, metrics:{} };
+  DB.dims.forEach(d=>{
+    const de = dimIn[d.name]!==undefined ? dimIn[d.name] : dimIn[d.key];
+    const dScore = typeof de==='number' ? de : Number(de && de.score);
+    nv.dims[d.key] = (!isNaN(dScore)&&dScore>=0) ? dScore : d.weight;
+    nv.children[d.key] = []; nv.metrics[d.key] = {};
+    const cSum = d.children.reduce((a,c)=>a+c.score,0) || 1;
+    d.children.forEach((c,i)=>{
+      let val = null, mSrc = null;
+      if(de && typeof de==='object' && de.children){
+        const ce = Array.isArray(de.children) ? de.children[i] : de.children[c.name];
+        if(ce!==undefined){
+          val = typeof ce==='number' ? ce : Number(ce && ce.score);
+          mSrc = (ce && typeof ce==='object' && ce.metrics && !Array.isArray(ce)) ? ce.metrics : null;
+        }
+      } else {
+        const flat = flatChildren[d.name] || flatChildren[d.key];
+        if(Array.isArray(flat)) val = Number(flat[i]);
+      }
+      if(val===null || isNaN(val) || val<0) val = Math.round(nv.dims[d.key]*c.score/cSum);
+      nv.children[d.key].push(val);
+      const arr = materializeMetrics(nv, d, c);          // 指标明细独立存储
+      if(mSrc) Object.keys(mSrc).forEach(mn=>{
+        const mi = c.detail.findIndex(m=>m[0]===mn);
+        if(mi>=0) arr[mi] = Number(mSrc[mn])||0;
+      });
+    });
+  });
+  DB.vehicles.push(nv);
+  saveDB();
+  return nv;
+}
+function importVehicle(fileInput){
+  const f = fileInput.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    let obj;
+    try{ obj = JSON.parse(e.target.result); }
+    catch(err){ showToast('⚠ JSON 格式错误，请检查文件'); return; }
+    try{
+      const nv = importVehicleJSON(obj);
+      showToast(`✓ 车型「${nv.name}」导入成功（总分 ${totalScore(nv)}，含指标明细）`);
+      renderHome();
+    }catch(msg){ showToast('⚠ 导入失败：'+msg); }
+  };
+  reader.readAsText(f, 'utf-8');
+  fileInput.value = '';
+}
+
+/* ================= 文档编辑（除"说明文档"标题外全部可编辑） ================= */
+function loadDocs(){ try{ return JSON.parse(localStorage.getItem('ia_docs')||'{}'); }catch(e){ return {}; } }
+function getDoc(key, def){ const d = loadDocs(); return (key in d) ? d[key] : def; }
+function saveDoc(key, text){
+  const d = loadDocs(); d[key] = text;
+  localStorage.setItem('ia_docs', JSON.stringify(d)); showToast('✓ 文档已保存');
+}
+/* 可编辑文本块：管理员可编辑（标题/正文通用），访客纯文本 */
+function docText(key, def){
+  const txt = getDoc(key, def);
+  return isAdmin ? `<div contenteditable="true" data-key="${key}" onblur="saveDoc('${key}', this.innerText)">${txt}</div>` : txt;
+}
+function editToolbar(){
+  return isAdmin ? `<div class="edit-hint">✏️ 管理员编辑模式：本面板除"说明文档"标题外，所有标题（含括号内容）与正文均可点击编辑，失焦自动保存
+      <button onclick="resetCurrentPage()">恢复本页默认</button></div>` : '';
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  setTimeout(()=>t.style.opacity = 0, 1500);
+}
+
+/* ================= 车型图片 ================= */
+function getCarImg(key){ return localStorage.getItem('ia_img_'+key); }
+function uploadCarImg(key, fileInput){
+  const f = fileInput.files[0]; if(!f) return;
+  if(!/^image\//.test(f.type)){ showToast('⚠ 请选择图片文件'); return; }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{ localStorage.setItem('ia_img_'+key, e.target.result); showToast('✓ 图片已上传并保存'); renderHome(); }
+    catch(err){ showToast('⚠ 图片过大，保存失败（请压缩后重试）'); }
+  };
+  reader.readAsDataURL(f);
+}
+
+/* ================= 全局状态 ================= */
+const chart = echarts.init(document.getElementById('chart'));
+let view = 'home', curVehicle = null, cmpVehicles = [], checkedKeys = new Set(),
+    previewVehicle = null, lastDimKey = null, lastChildId = null;
+
+function carSVG(color){
+  return `<svg width="200" height="90" viewBox="0 0 200 90">
+    <path d="M20 62 Q22 45 38 42 L58 28 Q64 22 78 22 L128 22 Q140 22 148 30 L164 42 Q180 45 182 62 L182 66 Q182 70 178 70 L162 70 A16 16 0 0 0 130 70 L74 70 A16 16 0 0 0 42 70 L24 70 Q20 70 20 66 Z"
+      fill="${color}22" stroke="${color}" stroke-width="2.5"/>
+    <path d="M62 42 L76 30 Q80 27 88 27 L118 27 L118 42 Z" fill="${color}55" stroke="${color}" stroke-width="1.5"/>
+    <path d="M126 42 L126 27 Q136 27 142 33 L154 42 Z" fill="${color}55" stroke="${color}" stroke-width="1.5"/>
+    <circle cx="52" cy="68" r="11" fill="#0d1b2a" stroke="${color}" stroke-width="2.5"/>
+    <circle cx="150" cy="68" r="11" fill="#0d1b2a" stroke="${color}" stroke-width="2.5"/>
+    <rect x="20" y="58" width="10" height="5" fill="${color}" rx="2"/>
+    <rect x="174" y="58" width="8" height="5" fill="${color}" rx="2"/>
+  </svg>`;
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  view = 'home';
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('breadcrumb').innerHTML = '车型选择 · 首页';
+  document.getElementById('chartCard').style.display = 'none';
+  document.getElementById('docPanel').style.display = 'none';
+
+  document.getElementById('homeArea').innerHTML = `
+    <div class="car-list">
+      <h2>🚗 车型测评结果列表</h2>
+      <div class="tip">单击车型名查看预览；勾选两款及以上车型可进入对比模式${isAdmin ? '；管理员可导入车型数据（含指标明细）、上传图片' : ''}</div>
+      ${isAdmin ? `
+      <div class="home-tools">
+        <button class="upload-btn" onclick="downloadTemplate()">⬇ 下载导入模板</button>
+        <label class="upload-btn">📥 导入车型数据(JSON)
+          <input type="file" accept=".json,application/json" onchange="importVehicle(this)"></label>
+      </div>` : ''}
+      ${DB.vehicles.map(v=>`
+        <div class="car-row" onclick="previewCar('${v.key}')">
+          <input type="checkbox" onclick="event.stopPropagation()" ${checkedKeys.has(v.key)?'checked':''}
+                 onchange="toggleCheck('${v.key}', this.checked)">
+          ${getCarImg(v.key) ? `<img class="cthumb" src="${getCarImg(v.key)}">` : `<span class="cthumb" style="display:inline-block;width:52px;"></span>`}
+          <span class="cname" style="color:${v.color}">${v.name}</span>
+          <span class="cscore" style="color:${v.color}">${totalScore(v)} 分</span>
+        </div>`).join('')}
+      <button id="cmpBtn" onclick="enterCompare()">对比已选车型</button>
+    </div>
+    <div id="previewBox" style="display:${previewVehicle?'block':'none'}">
+      ${previewVehicle ? (()=>{ const v = previewVehicle; return `
+        <div class="pv-name" style="color:${v.color}">${v.name}</div>
+        ${getCarImg(v.key)
+          ? `<img id="previewImg" src="${getCarImg(v.key)}" onclick="enterSingle('${v.key}')" alt="${v.name}">`
+          : `<div style="cursor:pointer" onclick="enterSingle('${v.key}')">${carSVG(v.color)}</div>`}
+        <div class="pv-score" style="color:${v.color}">综合总分 ${totalScore(v)}</div>
+        ${isAdmin ? `<label class="upload-btn">📷 上传/更换车型图片
+          <input type="file" accept="image/*" onchange="uploadCarImg('${v.key}', this)"></label>` : ''}
+        <div class="pv-tip">单击图片进入该车型五大维度评价页面</div>`; })() : ''}
+    </div>`;
+  updateCmpBtn();
+}
+function previewCar(key){ previewVehicle = DB.vehicles.find(v=>v.key===key); renderHome(); }
+function toggleCheck(key, on){ on ? checkedKeys.add(key) : checkedKeys.delete(key); updateCmpBtn(); }
+function updateCmpBtn(){
+  const btn = document.getElementById('cmpBtn'); if(!btn) return;
+  if(checkedKeys.size >= 2){
+    btn.style.display = 'block';
+    btn.textContent = `对比已选 ${checkedKeys.size} 款车型（${[...checkedKeys].map(k=>DB.vehicles.find(v=>v.key===k).name).join(' / ')}）`;
+  } else btn.style.display = 'none';
+}
+
+/* ================= 雷达几何 + 命中检测 ================= */
+function computeRadarPoints(values, max){
+  const el = document.getElementById('chart');
+  const w = el.clientWidth, h = el.clientHeight;
+  const cx = w*.5, cy = h*.48, r = .52 * Math.min(w,h)/2;
+  const n = values.length;
+  return values.map((v,i)=>{
+    const ang = -Math.PI/2 + i*2*Math.PI/n;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    return { label:[cx+dx*r*1.22, cy+dy*r*1.22], data:[cx+dx*r*(v/max), cy+dy*r*(v/max)] };
+  });
+}
+function bindHit(items, valuesOfVehicles, onClick, keyOf){
+  const max = adaptiveMax(valuesOfVehicles.flat());
+  chart.off('click'); chart.getZr().off('click');
+  setTimeout(()=>{
+    const labelPts = computeRadarPoints(valuesOfVehicles[0], max);
+    const dataPts = valuesOfVehicles.map(vals=>computeRadarPoints(vals, max));
+    chart.getZr().on('click', params=>{
+      const x = params.offsetX, y = params.offsetY;
+      items.forEach((it,i)=>{
+        let hit = Math.hypot(x-labelPts[i].label[0], y-labelPts[i].label[1]) < 55;
+        dataPts.forEach(pts=>{ if(Math.hypot(x-pts[i].data[0], y-pts[i].data[1])<26) hit = true; });
+        if(hit) onClick(keyOf(it));
+      });
+    });
+  }, 50);
+}
+function showChart(){
+  document.getElementById('homeArea').innerHTML = '';
+  document.getElementById('chartCard').style.display = 'flex';
+  document.getElementById('docPanel').style.display = 'block';
+  document.getElementById('docPanel').innerHTML =
+    `<div class="doc-title">📖 说明文档</div>` + editToolbar() + `<div id="docContent"></div>`;
+}
+function docPanel(html){ document.getElementById('docContent').innerHTML = html; }
+
+/* ================= 单车型：一级 ================= */
+function enterSingle(key){
+  const v = DB.vehicles.find(x=>x.key===key); if(!v) return;
+  curVehicle = v; view = 's1'; showChart();
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('breadcrumb').innerHTML = `首页 / <b>${v.name}</b> · 五大维度评价`;
+
+  const dims = DB.dims;
+  const values = dims.map(d=>v.dims[d.key]);
+  const max = adaptiveMax(values);
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    radar:{ center:['50%','48%'], radius:'52%',
+      indicator: dims.map((d,i)=>({ name:`{c${i}|${d.name}}\n{v${i}|${v.dims[d.key]}分}`, max })),
+      axisName:{ rich: Object.assign({}, ...dims.map((d,i)=>({
+        [`c${i}`]:{color:dimColor(i),fontSize:14,fontWeight:'bold',lineHeight:20,align:'center'},
+        [`v${i}`]:{color:dimColor(i),fontSize:12,align:'center',padding:[0,0,4,0]} }))) },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:['rgba(20,45,75,.4)','rgba(13,27,42,.4)']}},
+      axisLine:{lineStyle:{color:'#2d5f8f'}}, splitLine:{lineStyle:{color:'#2d5f8f'}} },
+    series:[{ type:'radar', data:[{ value:values, name:v.name,
+      areaStyle:{color:v.color+'40'}, lineStyle:{color:v.color,width:2},
+      itemStyle:{color:v.color}, symbolSize:6 }] }]
+  }, true);
+  bindHit(dims, [values], k=>enterSingleDim(k), d=>d.key);
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="total-bar"><span>${v.name} 综合评价总分</span>
+      <span style="color:${v.color}">${totalScore(v)}</span></div>
+    <div class="score-title">点击雷达图顶点名称 / 数据点 / 下方标签进入下一级${isAdmin ? '；分值与名称可直接编辑' : ''}</div>
+    <div class="score-row">
+      ${dims.map((d,i)=>`
+        <div class="score-item ${d.children.length?'clk':''}" ${d.children.length?`onclick="enterSingleDim('${d.key}')"`:''}>
+          <div class="num" style="color:${dimColor(i)}">${scoreCell(v.key, v.dims[d.key], `editDimScore('${v.key}','${d.key}',this.value)`)}</div>
+          <div class="name" style="color:${dimColor(i)}">${nameSpan(d.name, `editDimName('${d.key}',this)`)}</div>
+        </div>`).join('')}
+    </div>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addDim()">➕ 新增评价维度</button></div>` : ''}`;
+  docPanel(dims.map((d,i)=>`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(i)}">◆ ${docText('title:dim:'+d.key, d.name+'（权重 '+d.weight+'%）')}</h4>
+      <p>${docText('dim:'+d.key, d.overview)}</p></div>`).join(''));
+}
+
+/* ================= 单车型：二级 ================= */
+function enterSingleDim_(dimKey){
+  const dim = DB.dims.find(d=>d.key===dimKey); const v = curVehicle;
+  view = 's2'; showChart();
+  const di = DB.dims.indexOf(dim);
+  document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / <b>${dim.name}</b> · 子项评价`;
+
+  const values = v.children[dimKey];
+  const max = adaptiveMax(values);
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    radar:{ center:['50%','48%'], radius:'52%',
+      indicator: dim.children.map((c,i)=>({ name:`{c${i}|${c.name}}\n{v${i}|${values[i]}分}`, max })),
+      axisName:{ rich: Object.assign({}, ...dim.children.map((c,i)=>({
+        [`c${i}`]:{color:dimColor(di),fontSize:13,fontWeight:'bold',lineHeight:18,align:'center'},
+        [`v${i}`]:{color:dimColor(di),fontSize:11.5,align:'center',padding:[0,0,4,0]} }))) },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:['rgba(20,45,75,.4)','rgba(13,27,42,.4)']}},
+      axisLine:{lineStyle:{color:'#2d5f8f'}}, splitLine:{lineStyle:{color:'#2d5f8f'}} },
+    series:[{ type:'radar', data:[{ value:values, name:dim.name,
+      areaStyle:{color:v.color+'40'}, lineStyle:{color:v.color,width:2},
+      itemStyle:{color:v.color}, symbolSize:6 }] }]
+  }, true);
+  bindHit(dim.children, [values], id=>enterSingleChild(dimKey, id), c=>c.id);
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="total-bar"><span>${v.name} · ${dim.name} 子项总分</span>
+      <span style="color:${dimColor(di)}">${values.reduce((a,b)=>a+b,0)}</span></div>
+    <div class="score-title">${dim.name} · 点击子项查看具体指标${isAdmin ? '；分值与名称可直接编辑' : ''}</div>
+    <div class="score-row">
+      ${dim.children.map((c,i)=>`
+        <div class="score-item clk" onclick="enterSingleChild('${dimKey}','${c.id}')">
+          <div class="num" style="color:${dimColor(di)}">${scoreCell(v.key, values[i], `editChildScore('${v.key}','${dimKey}',${i},this.value)`)}</div>
+          <div class="name" style="color:${dimColor(di)}">${nameSpan(c.name, `editChildName('${dimKey}','${c.id}',this)`)}</div>
+        </div>`).join('')}
+    </div>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addChild('${dimKey}')">➕ 在${dim.name}下新增子项指标</button></div>` : ''}`;
+  docPanel(`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(di)}">◆ ${docText('title:dim:'+dim.key, dim.name+'（维度概述）')}</h4>
+      <p>${docText('dim:'+dim.key, dim.overview)}</p></div>
+    ${dim.children.map(c=>`<div class="doc-block doc-sub">
+      <h4 style="color:${dimColor(di)};font-size:13px;">· ${docText('title:child:'+c.id, c.name+'（基准权重 '+c.score+'）')}</h4>
+      <p>${docText('child:'+c.id, c.overview)}</p></div>`).join('')}`);
+}
+
+/* ================= 单车型：三级（指标明细，可编辑） ================= */
+function enterSingleChild(dimKey, childId){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const idx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[idx]; const v = curVehicle;
+  lastChildId = childId;
+  view = 's3'; showChart();
+  const di = DB.dims.indexOf(dim);
+  document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / ${dim.name} / <b>${child.name}</b> · 指标明细`;
+
+  const detail = getDetail(v, dim, child);
+  const names = detail.map(d=>d[0]);
+  const max = adaptiveMax(detail.map(d=>d[1]));
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    grid:{ left:'2%', right:'8%', top:20, bottom:20, containLabel:true },
+    xAxis:{ type:'value', max, axisLabel:{color:'#7a93ad'}, splitLine:{lineStyle:{color:'#1e3a5f'}} },
+    yAxis:{ type:'category', inverse:true, data:names,
+      axisLabel:{color:dimColor(di),fontSize:12.5}, axisLine:{lineStyle:{color:'#2d5f8f'}} },
+    series:[{ type:'bar', barWidth:'55%',
+      label:{show:true,position:'right',color:'#e0e6ed',fontSize:12,formatter:p=>p.value+' 分'},
+      itemStyle:{color:v.color,borderRadius:[0,4,4,0]},
+      data:detail.map(d=>d[1]) }]
+  }, true);
+  chart.off('click'); chart.getZr().off('click');
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="total-bar"><span>${v.name} · ${child.name} 指标合计 / 子项得分</span>
+      <span style="color:${dimColor(di)}">${detail.reduce((a,b)=>a+b[1],0)} / ${v.children[dimKey][idx]}</span></div>
+    <div class="score-title">${dim.name} → ${child.name} · 具体得分指标${isAdmin ? '；指标名称与得分均可直接编辑' : ''}</div>
+    <div class="detail-cards">
+      ${detail.map((d,i)=>`
+        <div class="dcard">
+          <h3 style="color:${dimColor(di)}">${nameSpan(d[0], `editMetricName('${dimKey}','${child.id}',${i},this)`)}</h3>
+          <div class="drow"><span>得分</span>
+            <span>${scoreCell(v.key, d[1], `editMetricScore('${v.key}','${dimKey}','${child.id}',${i},this.value)`)}</span></div>
+          <div class="bar"><i style="width:${d[1]/max*100}%; background:${v.color}"></i></div>
+        </div>`).join('')}
+    </div>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addMetric('${dimKey}','${child.id}')">➕ 在${child.name}下新增具体指标</button></div>` : ''}`;
+  docPanel(`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(di)}">◆ ${docText('title:child:'+child.id, child.name+'（子项说明）')}</h4>
+      <p>${docText('child:'+child.id, child.overview)}</p></div>
+    <div class="doc-block">
+      <h4 style="color:${dimColor(di)}">◆ ${docText('head:s3metrics:'+child.id, '具体指标构成')}</h4>
+      ${child.detail.map((d,i)=>`<div class="doc-sub">
+        <h4 style="color:#aebfd0;font-size:13px;">· ${docText('title:metric:'+child.id+'/'+i, d[0])}</h4></div>`).join('')}
+    </div>`);
+}
+
+/* ================= 对比：一级 ================= */
+function enterCompare(){
+  if(checkedKeys.size < 2) return;
+  cmpVehicles = DB.vehicles.filter(v=>checkedKeys.has(v.key));
+  view = 'm1'; showChart();
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('breadcrumb').innerHTML =
+    `首页 / <b>车型对比</b>（${cmpVehicles.map(v=>v.name).join(' vs ')}）`;
+
+  const dims = DB.dims;
+  const valuesOf = cmpVehicles.map(v=>dims.map(d=>v.dims[d.key]));
+  const max = adaptiveMax(valuesOf.flat());
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    legend:{ bottom:0, textStyle:{color:'#aebfd0'}, data:cmpVehicles.map(v=>v.name) },
+    radar:{ center:['50%','46%'], radius:'50%',
+      indicator: dims.map(d=>({ name:`{c|${d.name}}`, max })),
+      axisName:{ rich:{ c:{color:'#e0e6ed',fontSize:14,fontWeight:'bold',align:'center'} } },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:['rgba(20,45,75,.4)','rgba(13,27,42,.4)']}},
+      axisLine:{lineStyle:{color:'#2d5f8f'}}, splitLine:{lineStyle:{color:'#2d5f8f'}} },
+    series:[{ type:'radar',
+      data: cmpVehicles.map(v=>({ name:v.name, value:dims.map(d=>v.dims[d.key]),
+        areaStyle:{color:v.color+'30'}, lineStyle:{color:v.color,width:2},
+        itemStyle:{color:v.color}, symbolSize:5 })) }]
+  }, true);
+  bindHit(dims, valuesOf, k=>enterCompareDim(k), d=>d.key);
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="score-title">点击雷达图顶点名称 / 数据点 / 表格维度名进入下一级${isAdmin ? '；表格内分值可直接编辑' : ''}</div>
+    <table class="cmp-table">
+      <tr><th>维度</th>${cmpVehicles.map(v=>`<th style="color:${v.color}">${v.name}</th>`).join('')}</tr>
+      ${dims.map((d,i)=>`<tr>
+        <td style="color:${dimColor(i)}" onclick="enterCompareDim('${d.key}')">${nameSpan(d.name, `editDimName('${d.key}',this)`)}</td>
+        ${cmpVehicles.map(v=>`<td>${scoreCell(v.key, v.dims[d.key], `editDimScore('${v.key}','${d.key}',this.value)`)}</td>`).join('')}
+      </tr>`).join('')}
+      <tr><th>总分</th>${cmpVehicles.map(v=>`<th style="color:${v.color}">${totalScore(v)}</th>`).join('')}</tr>
+    </table>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addDim()">➕ 新增评价维度</button></div>` : ''}`;
+  docPanel(dims.map((d,i)=>`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(i)}">◆ ${docText('title:dim:'+d.key, d.name+'（权重 '+d.weight+'%）')}</h4>
+      <p>${docText('dim:'+d.key, d.overview)}</p>
+      <p style="color:#7a93ad;margin-top:4px;">${docText('dimline:'+d.key, '各车型得分：'+cmpVehicles.map(v=>`${v.name} ${v.dims[d.key]}分`).join('｜'))}</p>
+    </div>`).join(''));
+}
+
+/* ================= 对比：二级 ================= */
+function enterCompareDim_(dimKey){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  view = 'm2'; showChart();
+  const di = DB.dims.indexOf(dim);
+  document.getElementById('breadcrumb').innerHTML = `首页 / 车型对比 / <b>${dim.name}</b> · 子项对比`;
+
+  const valuesOf = cmpVehicles.map(v=>v.children[dimKey]);
+  const max = adaptiveMax(valuesOf.flat());
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    legend:{ bottom:0, textStyle:{color:'#aebfd0'}, data:cmpVehicles.map(v=>v.name) },
+    radar:{ center:['50%','46%'], radius:'48%',
+      indicator: dim.children.map(c=>({ name:`{c|${c.name}}`, max })),
+      axisName:{ rich:{ c:{color:'#e0e6ed',fontSize:12,fontWeight:'bold',align:'center'} } },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:['rgba(20,45,75,.4)','rgba(13,27,42,.4)']}},
+      axisLine:{lineStyle:{color:'#2d5f8f'}}, splitLine:{lineStyle:{color:'#2d5f8f'}} },
+    series:[{ type:'radar',
+      data: cmpVehicles.map((v,i)=>({ name:v.name, value:valuesOf[i],
+        areaStyle:{color:v.color+'30'}, lineStyle:{color:v.color,width:2},
+        itemStyle:{color:v.color}, symbolSize:5 })) }]
+  }, true);
+  bindHit(dim.children, valuesOf, id=>enterCompareChild(dimKey, id), c=>c.id);
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="score-title">${dim.name} · 各车型子项得分对比${isAdmin ? '；表格内分值可直接编辑' : ''}</div>
+    <table class="cmp-table">
+      <tr><th>子项</th>${cmpVehicles.map(v=>`<th style="color:${v.color}">${v.name}</th>`).join('')}</tr>
+      ${dim.children.map((c,i)=>`<tr>
+        <td style="color:${dimColor(di)}" onclick="enterCompareChild('${dimKey}','${c.id}')">${nameSpan(c.name, `editChildName('${dimKey}','${c.id}',this)`)}</td>
+        ${cmpVehicles.map(v=>`<td>${scoreCell(v.key, v.children[dimKey][i], `editChildScore('${v.key}','${dimKey}',${i},this.value)`)}</td>`).join('')}
+      </tr>`).join('')}
+    </table>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addChild('${dimKey}')">➕ 在${dim.name}下新增子项指标</button></div>` : ''}`;
+  docPanel(`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(di)}">◆ ${docText('title:dim:'+dim.key, dim.name+'（维度概述）')}</h4>
+      <p>${docText('dim:'+dim.key, dim.overview)}</p></div>
+    ${dim.children.map(c=>`<div class="doc-block doc-sub">
+      <h4 style="color:${dimColor(di)};font-size:13px;">· ${docText('title:child:'+c.id, c.name+'（基准权重 '+c.score+'）')}</h4>
+      <p>${docText('child:'+c.id, c.overview)}</p></div>`).join('')}`);
+}
+
+/* ================= 对比：三级（指标明细对比，可编辑） ================= */
+function enterCompareChild(dimKey, childId){
+  const dim = DB.dims.find(d=>d.key===dimKey);
+  const idx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[idx];
+  lastChildId = childId;
+  view = 'm3'; showChart();
+  const di = DB.dims.indexOf(dim);
+  document.getElementById('breadcrumb').innerHTML = `首页 / 车型对比 / ${dim.name} / <b>${child.name}</b> · 指标对比`;
+
+  const names = child.detail.map(d=>d[0]);
+  const detailsOf = cmpVehicles.map(v=>getDetail(v, dim, child));
+  const max = adaptiveMax(detailsOf.flat().map(d=>d[1]));
+  chart.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{ bottom:0, textStyle:{color:'#aebfd0'}, data:cmpVehicles.map(v=>v.name) },
+    grid:{ left:'2%', right:'6%', top:24, bottom:56, containLabel:true },
+    xAxis:{ type:'value', max, axisLabel:{color:'#7a93ad'}, splitLine:{lineStyle:{color:'#1e3a5f'}} },
+    yAxis:{ type:'category', inverse:true, data:names,
+      axisLabel:{color:dimColor(di),fontSize:12.5}, axisLine:{lineStyle:{color:'#2d5f8f'}} },
+    series: cmpVehicles.map((v,i)=>({ name:v.name, type:'bar', barWidth:Math.floor(46/cmpVehicles.length)+'%',
+      itemStyle:{color:v.color,borderRadius:[0,3,3,0]},
+      label:{show:true,position:'right',color:'#e0e6ed',fontSize:11},
+      data:detailsOf[i].map(d=>d[1]) }))
+  }, true);
+  chart.off('click'); chart.getZr().off('click');
+
+  document.getElementById('scorePanel').innerHTML = `
+    <div class="score-title">${dim.name} → ${child.name} · 各车型具体指标得分对比${isAdmin ? '；指标名称与各车型得分均可直接编辑' : ''}</div>
+    <div class="detail-cards">
+      ${child.detail.map((d,i)=>`
+        <div class="dcard">
+          <h3 style="color:${dimColor(di)}">${nameSpan(d[0], `editMetricName('${dimKey}','${child.id}',${i},this)`)}</h3>
+          ${cmpVehicles.map((v,vi)=>{
+            const s = detailsOf[vi][i][1];
+            return `<div class="drow"><span style="color:${v.color}">${v.name}</span>
+                    <span>${scoreCell(v.key, s, `editMetricScore('${v.key}','${dimKey}','${child.id}',${i},this.value)`)}</span></div>
+                    <div class="bar"><i style="width:${s/max*100}%; background:${v.color}"></i></div>`;
+          }).join('')}
+        </div>`).join('')}
+    </div>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addMetric('${dimKey}','${child.id}')">➕ 在${child.name}下新增具体指标</button></div>` : ''}`;
+  docPanel(`
+    <div class="doc-block">
+      <h4 style="color:${dimColor(di)}">◆ ${docText('title:child:'+child.id, child.name+'（子项说明）')}</h4>
+      <p>${docText('child:'+child.id, child.overview)}</p></div>
+    <div class="doc-block">
+      <h4 style="color:#8fd3ff">◆ ${docText('head:cmp3', '对比口径')}</h4>
+      <p>${docText('note:cmp3', '各车型在同等指标体系下测评。未单独编辑过的指标得分按各车型子项得分等比例折算；管理员编辑过或导入时提供的得分按独立存储值显示，实现精细化横向对比。')}</p></div>`);
+}
+
+/* ================= 视图管理 ================= */
+function enterSingleDim(k){ lastDimKey = k; enterSingleDim_(k); }
+function enterCompareDim(k){ lastDimKey = k; enterCompareDim_(k); }
+function rerenderView(){
+  if(view==='s1') enterSingle(curVehicle.key);
+  else if(view==='s2') enterSingleDim_(lastDimKey);
+  else if(view==='s3'){ const dim = DB.dims.find(d=>d.key===lastDimKey);
+    if(dim && dim.children.some(c=>c.id===lastChildId)) enterSingleChild(lastDimKey, lastChildId);
+    else if(dim) enterSingleDim_(lastDimKey); else renderHome(); }
+  else if(view==='m1') enterCompare();
+  else if(view==='m2') enterCompareDim_(lastDimKey);
+  else if(view==='m3'){ const dim = DB.dims.find(d=>d.key===lastDimKey);
+    if(dim && dim.children.some(c=>c.id===lastChildId)) enterCompareChild(lastDimKey, lastChildId);
+    else if(dim) enterCompareDim_(lastDimKey); else renderHome(); }
+  else renderHome();
+}
+function resetCurrentPage(){
+  const d = loadDocs();
+  document.querySelectorAll('#docPanel [data-key]').forEach(el=>{ delete d[el.dataset.key]; });
+  localStorage.setItem('ia_docs', JSON.stringify(d));
+  showToast('✓ 已恢复默认'); rerenderView();
+}
+function goBack(){
+  if(view==='s1' || view==='m1') renderHome();
+  else if(view==='s2') enterSingle(curVehicle.key);
+  else if(view==='s3') enterSingleDim(lastDimKey);
+  else if(view==='m2') enterCompare();
+  else if(view==='m3') enterCompareDim(lastDimKey);
+  else renderHome();
+}
+window.addEventListener('resize', ()=>{ chart.resize();
+  if(view==='s1') enterSingle(curVehicle.key);
+  else if(view==='s2') enterSingleDim_(lastDimKey);
+  else if(view==='m1') enterCompare();
+  else if(view==='m2') enterCompareDim_(lastDimKey);
+});
+
+/* ================= 启动 ================= */
+(function init(){
+  const s = localStorage.getItem('ia_session');
+  if(s === 'admin'){ isAdmin = true; userName = ADMIN_USER; enterApp(); }
+  else if(s === 'guest'){ isAdmin = false; userName = '访客'; enterApp(); }
+})();
+</script>
+</body>
+</html>
