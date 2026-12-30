@@ -1,0 +1,3639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hirain_aeped智驾评测体系</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#f5f7fa; color:#222; min-height:100vh; transition:background .25s, color .25s; }
+
+  /* ================= 夜间模式 (Dark Mode) 全局样式 ================= */
+  body.dark-mode { background:#0b1320; color:#e2e8f0; }
+  body.dark-mode .module-tabs-bar { background:#111d2e; border-bottom-color:#1e3452; box-shadow:0 2px 10px rgba(0,0,0,.35); }
+  body.dark-mode .mod-tab { color:#94a3b8; }
+  body.dark-mode .mod-tab:hover, body.dark-mode .mod-tab.active { color:#ff9838; background:rgba(255,152,56,.06); }
+  body.dark-mode .mod-tab .badge { background:#1a2c44; color:#94a3b8; }
+  body.dark-mode .mod-tab.active .badge { background:#3d2412; color:#ff9838; }
+  body.dark-mode .sort-hint { color:#94a3b8; }
+  body.dark-mode .sort-hint b { color:#63b3ed; }
+  body.dark-mode .upload-btn { background:#15253b; color:#8fd3ff; border-color:#2a4566; }
+  body.dark-mode .upload-btn:hover { background:#1e3554; }
+  body.dark-mode .car-card { background:#132235; border-color:#213854; box-shadow:0 4px 20px rgba(0,0,0,.3); }
+  body.dark-mode .car-card:hover { box-shadow:0 12px 28px rgba(0,0,0,.5); }
+  body.dark-mode .car-title { color:#f1f5f9; }
+  body.dark-mode .card-check { background:rgba(19,34,53,.92); color:#cbd5e1; border-color:#2d4a6d; }
+  body.dark-mode .card-upload { background:rgba(25,45,70,.95); color:#8fd3ff; border-color:#2d4a6d; }
+  body.dark-mode .card-route-bar { background:#172b46; border-color:#2b4c78; color:#90cdf4; }
+  body.dark-mode .overall-box { border-bottom-color:#1e3452; }
+  body.dark-mode .overall-label { color:#94a3b8; }
+  body.dark-mode .overall-val { color:#63b3ed; }
+  body.dark-mode .sub-item.active-mod { background:#231c18; }
+  body.dark-mode .sub-item:not(:last-child)::after { background:#1e3452; }
+  body.dark-mode .sub-val.c-blue { color:#63b3ed; }
+  body.dark-mode .detail-page, body.dark-mode .sub-view-card, body.dark-mode .info-panel-card { background:#132235; border-color:#213854; color:#e2e8f0; }
+  body.dark-mode .hero-banner { background:radial-gradient(circle at 73% 52%, #1a304c 0%, #15263d 40%, #132235 75%); border-bottom-color:#1e3452; }
+  body.dark-mode .hero-car-name { color:#f8fafc; }
+  body.dark-mode .hero-meta-list, body.dark-mode .hero-meta-list span.lbl { color:#cbd5e1; }
+  body.dark-mode .hero-score-row .lbl { color:#cbd5e1; }
+  body.dark-mode .hero-score-row .val { color:#63b3ed; }
+  body.dark-mode .info-tables-wrap { background:#132235; }
+  body.dark-mode .blue-info-table tr:nth-child(odd) td { background:#1e3452; color:#f1f5f9; border-color:#2d4a6d; }
+  body.dark-mode .blue-info-table tr:nth-child(even) td { background:#162840; color:#e2e8f0; border-color:#2d4a6d; }
+  body.dark-mode .eval-section { background:#0f1b2b; border-top-color:#1e3452; }
+  body.dark-mode .eval-card { background:#132235; border-color:#213854; }
+  body.dark-mode .eval-card-head { border-bottom-color:#1e3452; }
+  body.dark-mode .eval-car-info .ename { color:#f8fafc; }
+  body.dark-mode .eval-dim-item:hover { background:#1e2f47; }
+  body.dark-mode .eval-dim-name { color:#cbd5e1; }
+  body.dark-mode .eval-dim-score { color:#f8fafc; }
+  body.dark-mode .chart-col { background:#0f1b2b; border-color:#1e3452; }
+  body.dark-mode .col-head { color:#8fd3ff; }
+  body.dark-mode .score-item { background:#132235; border-color:#233b59; }
+  body.dark-mode .score-item.clk:hover { background:#1d314a; border-color:#ff9838; }
+  body.dark-mode .score-item .num { color:#63b3ed; }
+  body.dark-mode .score-item .name { color:#cbd5e1; }
+  body.dark-mode .total-bar { background:#0f1b2b; border-color:#213854; color:#e2e8f0; }
+  body.dark-mode .dcard { background:#132235; border-color:#213854; }
+  body.dark-mode .dcard h3 { color:#8fd3ff; }
+  body.dark-mode .drow { color:#cbd5e1; }
+  body.dark-mode .cmp-table { background:#132235; }
+  body.dark-mode .cmp-table th { background:#1a2e47; color:#e2e8f0; border-color:#284263; }
+  body.dark-mode .cmp-table td { border-color:#213854; color:#cbd5e1; }
+  body.dark-mode .cmp-table td:first-child { color:#8fd3ff; }
+  body.dark-mode .route-card, body.dark-mode .calc-box { background:#0f1b2b; border-color:#213854; }
+  body.dark-mode .fig1-table td { background:#132235; color:#e2e8f0; border-color:#2d4a6d; }
+  body.dark-mode .fig1-table tr:hover td { background:#1a2f4a; }
+
+  /* ================= 登录遮罩 ================= */
+  #loginMask { position:fixed; inset:0; background:#0d1b2a; z-index:999;
+    display:flex; align-items:center; justify-content:center; }
+  .login-box { width:390px; background:#13293f; border:1px solid #2d5f8f; border-radius:12px;
+    padding:36px 40px; text-align:center; box-shadow:0 0 40px rgba(77,208,225,.15); color:#e0e6ed; }
+  .login-box h1 { font-size:21px; color:#8fd3ff; margin-bottom:6px; }
+  .login-box .sub { font-size:12.5px; color:#7a93ad; margin-bottom:26px; }
+  .login-box input { width:100%; padding:11px 14px; margin-bottom:14px; background:#0d1b2a;
+    border:1px solid #2d5f8f; border-radius:6px; color:#e0e6ed; font-size:14px; outline:none; }
+  .login-box input:focus { border-color:#4dd0e1; }
+  .btn-login { width:100%; padding:11px; background:#1e5f8f; color:#fff; border:none;
+    border-radius:6px; font-size:15px; cursor:pointer; margin-bottom:12px; }
+  .btn-login:hover { background:#2d7ab8; }
+  .btn-guest { width:100%; padding:11px; background:transparent; color:#7ee787;
+    border:1px solid #2f8f6f; border-radius:6px; font-size:14px; cursor:pointer; }
+  .btn-guest:hover { background:rgba(126,231,135,.1); }
+  .login-err { color:#ff8fa3; font-size:12.5px; min-height:18px; margin-bottom:6px; }
+  .login-tip { font-size:11.5px; color:#5a7a99; margin-top:16px; }
+
+  /* ================= 页面最顶端标题栏下滑时冻结 ================= */
+  .header {
+    position:sticky; top:0; z-index:110;
+    background:#0d1b2a; color:#e0e6ed; height:54px; padding:0 32px;
+    display:flex; align-items:center; gap:16px; border-bottom:1px solid #1e3a5f;
+    box-shadow:0 2px 10px rgba(0,0,0,.22);
+  }
+  .header h1 { font-size:20px; font-weight:700; color:#fff; letter-spacing:.5px; white-space:nowrap; }
+  #backBtn { display:none; padding:5px 14px; background:#1e3a5f; color:#8fd3ff; border:1px solid #2d5f8f; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
+  #backBtn:hover { background:#2d5f8f; }
+  .breadcrumb { color:#8fa6bf; font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .breadcrumb b { color:#4dd0e1; }
+  .user-box { font-size:13px; color:#aebfd0; display:flex; align-items:center; gap:10px; white-space:nowrap; }
+  .role { padding:3px 10px; border-radius:10px; font-size:12px; }
+  .role-admin { background:#4a1f3d; color:#ff8fa3; }
+  .role-guest { background:#1e4a3f; color:#7ee787; }
+  #themeBtn, #logoutBtn, #resetDataBtn { padding:5px 12px; background:transparent; color:#8fa6bf;
+    border:1px solid #27476e; border-radius:4px; cursor:pointer; font-size:12px; transition:all .2s; }
+  #themeBtn { color:#ffd166; border-color:#5c4d1c; background:rgba(255,209,102,.08); }
+  #themeBtn:hover { background:rgba(255,209,102,.18); }
+  #logoutBtn:hover { color:#ff8fa3; border-color:#ff8fa3; }
+  #resetDataBtn { display:none; color:#ffd166; border-color:#6b5a1f; }
+  #resetDataBtn:hover { background:rgba(255,209,102,.1); }
+
+  /* ================= 核心需求4：三大模块动态标签页 + 带复选框与右侧级联子菜单的下拉框 ================= */
+  .module-tabs-bar { background:#fff; border-bottom:1px solid #e5e9f0; box-shadow:0 2px 8px rgba(0,0,0,.03); position:sticky; top:54px; z-index:100; }
+  .module-tabs-inner { max-width:1360px; margin:0 auto; padding:0 36px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .module-tabs { display:flex; gap:12px; }
+  .mod-tab-wrap { position:relative; display:inline-block; }
+  .mod-tab { padding:15px 26px; font-size:15.5px; font-weight:600; color:#5a6577; cursor:pointer;
+    border-bottom:3px solid transparent; transition:all .2s; display:flex; align-items:center; gap:8px; position:relative; user-select:none; }
+  .mod-tab:hover { color:#0e356d; background:rgba(14,53,109,.03); }
+  .mod-tab.active { color:#e66c1a; border-bottom-color:#e66c1a; font-weight:700; }
+  .mod-tab .badge { font-size:11.5px; padding:1px 7px; border-radius:10px; background:#f0f3f8; color:#6c788a; font-weight:normal; }
+  .mod-tab.active .badge { background:#fff0e6; color:#e66c1a; }
+  .mod-tab .sub-page-pill { font-size:11px; padding:1px 7px; border-radius:4px; background:#0e356d; color:#fff; font-weight:normal; }
+
+  .mod-dropdown {
+    position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%) translateY(6px);
+    width:176px; background:#0e356d; color:#fff; border-radius:4px;
+    padding:10px 0; box-shadow:0 10px 26px rgba(10,30,65,.38);
+    opacity:0; visibility:hidden; transition:all .2s ease; z-index:200;
+  }
+  .mod-dropdown::before {
+    content:""; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:10px solid #0e356d;
+  }
+  .mod-tab-wrap:hover .mod-dropdown {
+    opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);
+  }
+  .mod-dd-item {
+    position:relative; padding:10px 14px; font-size:14.5px; color:#eef4ff; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    transition:background .15s, color .15s; font-weight:500;
+  }
+  .mod-dd-item:hover { background:#184a90; color:#ffd166; }
+  .mod-dd-item.active { background:#164382; color:#4dd0e1; font-weight:700; }
+  .mod-dd-left { display:flex; align-items:center; gap:8px; }
+  .mod-dd-left input[type="checkbox"] { width:14px; height:14px; accent-color:#ff9838; cursor:pointer; pointer-events:none; }
+  .mod-dd-arrow { font-size:11px; opacity:.75; }
+
+  /* 右侧级联弹出的子菜单 */
+  .mod-dd-flyout {
+    position:absolute; left:100%; top:0; width:195px;
+    background:#133f7d; border:1px solid #2b5ca0; border-radius:4px;
+    padding:6px 0; box-shadow:6px 8px 24px rgba(0,0,0,.35);
+    opacity:0; visibility:hidden; transform:translateX(6px);
+    transition:all .16s ease; z-index:210;
+  }
+  .mod-dd-item:hover > .mod-dd-flyout {
+    opacity:1; visibility:visible; transform:translateX(0);
+  }
+  .flyout-header {
+    font-size:11.5px; color:#8fd3ff; padding:5px 14px 6px;
+    border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:4px; font-weight:600;
+  }
+  .flyout-option {
+    padding:8px 14px; font-size:13.5px; color:#f1f5f9; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+    transition:background .15s, color .15s;
+  }
+  .flyout-option:hover { background:#1f58a8; color:#ffd166; }
+  .flyout-option .f-score { font-size:12px; color:#93c5fd; font-weight:600; }
+
+  .hover-tip-pill { font-size:12px; color:#8c96a6; display:flex; align-items:center; gap:5px; }
+
+  .main-container { max-width:1360px; margin:0 auto; padding:26px 36px 60px; }
+
+  /* ================= 首页卡片 ================= */
+  .home-tools { display:flex; gap:10px; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; }
+  .sort-hint { font-size:13px; color:#64748b; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .sort-hint b { color:#0c3163; }
+  .sort-mode-select { padding:4px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:12.5px; color:#0e356d; font-weight:600; background:#fff; cursor:pointer; }
+  body.dark-mode .sort-mode-select { background:#15253b; color:#8fd3ff; border-color:#2a4566; }
+  .tool-btns { display:flex; gap:10px; flex-wrap:wrap; }
+  .upload-btn { display:inline-block; padding:7px 16px; background:#fff; color:#1e5f8f;
+    border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .upload-btn:hover { background:#f1f5f9; border-color:#94a3b8; }
+  .upload-btn input { display:none; }
+
+  .car-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; }
+  .car-card { background:#ffffff; border:1px solid #e6e8ec; border-radius:16px; padding:24px 26px 26px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.03); transition:transform .22s, box-shadow .22s;
+    position:relative; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; }
+  .car-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,0,0,0.08); }
+  .car-card.checked { border-color:#e68a00; box-shadow:0 0 0 2px rgba(230,138,0,.25); }
+
+  .card-top-actions { position:absolute; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; z-index:3; }
+  .card-check { pointer-events:auto; display:flex; align-items:center; gap:5px; font-size:12px; color:#64748b;
+    background:rgba(255,255,255,.92); padding:2px 8px; border-radius:6px; opacity:.55; transition:opacity .2s; border:1px solid #e2e8f0; }
+  .car-card:hover .card-check, .car-card.checked .card-check { opacity:1; }
+  .card-check input { width:15px; height:15px; cursor:pointer; accent-color:#e68a00; }
+  .card-upload { pointer-events:auto; font-size:11.5px; color:#1e5f8f; background:rgba(241,245,249,.95);
+    border:1px solid #cbd5e1; padding:3px 9px; border-radius:6px; cursor:pointer; }
+  .card-upload:hover { background:#e2e8f0; }
+  .card-upload input { display:none; }
+
+  .card-header { display:flex; justify-content:space-between; align-items:center; margin-top:14px; margin-bottom:6px; min-height:48px; }
+  .car-title-wrap { display:flex; align-items:center; gap:9px; }
+  .car-rank-tag { font-size:13px; font-weight:800; color:#e68a00; background:#fff5e6; padding:2px 8px; border-radius:5px; }
+  .car-title { font-size:21px; font-weight:700; color:#111; letter-spacing:.3px; }
+  .car-logo { width:58px; height:46px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .car-logo svg, .car-logo img { max-width:100%; max-height:100%; object-fit:contain; }
+
+  .car-img-wrap { height:170px; display:flex; align-items:center; justify-content:center; margin:4px 0 14px; overflow:hidden; }
+  .car-img-wrap img { max-width:96%; max-height:165px; object-fit:contain; transition:transform .3s; }
+  .car-img-wrap svg { width:95%; max-height:165px; transition:transform .3s; }
+  .car-card:hover .car-img-wrap img, .car-card:hover .car-img-wrap svg { transform:scale(1.03); }
+
+  .card-route-bar {
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    background:#eef5ff; border:1px solid #bfd6f6; color:#0e356d;
+    border-radius:7px; padding:8px 12px; margin-bottom:20px;
+    font-size:13.5px; font-weight:700; line-height:1.35; text-align:center;
+    transition:background .2s, border-color .2s;
+  }
+  .card-route-bar:hover { background:#e0edff; border-color:#9dc0f0; }
+
+  .overall-box {
+    display:flex; align-items:baseline; justify-content:center; gap:18px;
+    padding-bottom:22px; border-bottom:1px solid #f0f2f5; margin-bottom:16px;
+  }
+  .overall-label { font-size:25px; color:#828d9e; font-weight:400; letter-spacing:.5px; }
+  .overall-val { font-size:38px; font-weight:500; color:#0c3163; letter-spacing:.5px; line-height:1; }
+
+  .sub-scores { display:grid; grid-template-columns:repeat(3, 1fr); text-align:center; }
+  .sub-item { position:relative; padding:6px 4px; border-radius:6px; transition:background .15s; }
+  .sub-item.active-mod { background:#fff8f0; }
+  .sub-item:not(:last-child)::after { content:""; position:absolute; right:0; top:14%; height:72%; width:1px; background:#edf0f5; }
+  .sub-label { font-size:13px; color:#8c96a6; margin-bottom:6px; }
+  .sub-val { font-size:17.5px; font-weight:500; }
+  .sub-val.c-orange { color:#f08c00; }
+  .sub-val.c-blue   { color:#1c4e9c; }
+  .sub-val.c-green  { color:#1aa053; }
+
+  #cmpBtn { display:none; margin:28px auto 0; padding:12px 36px; background:#0c3163; color:#fff;
+            border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(12,49,99,.25); }
+  #cmpBtn:hover { background:#164687; }
+
+  /* ================= 第二页：车型详情页 + 四列蓝白斑马纹“车辆信息”表 ================= */
+  .detail-page { background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.04); overflow:hidden; border:1px solid #e8ecf2; }
+  .hero-banner { display:flex; align-items:center; justify-content:space-between; padding:42px 64px 36px;
+    background: radial-gradient(circle at 73% 52%, #f1f6fc 0%, #f7fafe 26%, #ffffff 55%); position:relative; gap:32px; border-bottom:1px solid #eef0f4; }
+  .hero-left { flex:1; max-width:540px; z-index:2; }
+  .hero-title-row { display:flex; align-items:center; gap:20px; margin-bottom:22px; }
+  .hero-logo { width:64px; height:64px; display:flex; align-items:center; justify-content:center; }
+  .hero-logo svg { width:100%; height:100%; }
+  .hero-car-name { font-size:44px; font-weight:700; color:#111; letter-spacing:1px; line-height:1.1; }
+  .hero-meta-list { font-size:14.5px; color:#555; line-height:2.05; margin-bottom:22px; }
+  .hero-meta-list span.lbl { color:#666; font-weight:500; }
+  .route-badge-inline { display:inline-flex; align-items:center; gap:6px; background:#eef5ff; color:#0e356d; border:1px solid #bfd6f6;
+    padding:3px 12px; border-radius:6px; font-weight:700; font-size:13.5px; cursor:pointer; }
+  body.dark-mode .route-badge-inline { background:#183356; color:#8fd3ff; border-color:#2d5a94; }
+  .route-select-inline { padding:3px 8px; border-radius:5px; border:1px solid #94a3b8; font-size:13.5px; background:#fff; color:#0e356d; font-weight:600; }
+  .hero-score-row { display:flex; align-items:baseline; gap:16px; margin-top:14px; }
+  .hero-score-row .lbl { font-size:20px; color:#64748b; font-weight:500; }
+  .hero-score-row .val { font-size:46px; font-weight:700; color:#0c3163; line-height:1; }
+
+  .hero-right { flex:1.15; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; position:relative; }
+  .hero-car-img { width:100%; max-width:500px; height:230px; display:flex; align-items:center; justify-content:center; }
+  .hero-car-img img, .hero-car-img svg { width:100%; max-height:230px; object-fit:contain; filter:drop-shadow(0 14px 20px rgba(0,0,0,.12)); }
+
+  .info-tables-wrap { padding:28px 64px 36px; background:#fff; }
+  .blue-info-table { width:100%; border-collapse:collapse; margin-bottom:0; table-layout:fixed; border:1px solid #ffffff; box-shadow:0 2px 10px rgba(0,26,156,.06); }
+  .blue-info-table th.table-main-title {
+    background:#001a9c; color:#ffffff; font-size:18px; font-weight:700;
+    text-align:center; padding:11px 16px; letter-spacing:1.5px; border:1px solid #ffffff;
+  }
+  .blue-info-table td {
+    padding:10px 14px; text-align:center; font-size:14.5px; font-weight:700;
+    color:#0d0d0d; border:1px solid #ffffff; word-break:break-all; line-height:1.4;
+  }
+  .blue-info-table td.lbl-col { width:21%; font-weight:700; color:#111; }
+  .blue-info-table td.val-col { width:29%; font-weight:700; color:#000; }
+  .blue-info-table tbody tr:nth-child(odd) td  { background:#b7cbe2; }
+  .blue-info-table tbody tr:nth-child(even) td { background:#92b4db; }
+
+  .eval-section { padding:32px 64px 50px; background:#fafbfc; border-top:1px solid #eef0f4; }
+  .eval-card { background:#fff; border:1px solid #eaedf2; border-radius:14px; padding:28px 38px 36px; margin-bottom:28px; box-shadow:0 4px 18px rgba(0,0,0,.025); }
+  .eval-card:last-child { margin-bottom:0; }
+  .eval-card-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:22px; border-bottom:1px solid #f0f2f5; margin-bottom:28px; flex-wrap:wrap; gap:16px; }
+  .eval-head-left { display:flex; align-items:center; gap:22px; }
+  .rank-num { font-size:38px; font-weight:800; font-style:italic; color:#f2994a; line-height:1; letter-spacing:-1px; min-width:52px; }
+  .rank-num sup { font-size:18px; font-weight:700; margin-left:1px; }
+  .eval-thumb { width:126px; height:64px; display:flex; align-items:center; justify-content:center; }
+  .eval-thumb img, .eval-thumb svg { max-width:100%; max-height:100%; object-fit:contain; }
+  .eval-car-info .ename { font-size:23px; font-weight:700; color:#111; margin-bottom:6px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .eval-car-info .ename .mod-pill { font-size:12.5px; font-weight:600; color:#e66c1a; background:#fff2e8; padding:2px 10px; border-radius:6px; }
+  .eval-car-info .esub { font-size:14px; color:#6b7280; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .eval-car-info .esub i { font-style:normal; color:#d1d5db; }
+  .eval-head-right { display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; }
+  .eval-total-score { font-size:32px; font-weight:700; color:#e65c00; }
+  .eval-arrow { font-size:18px; color:#e65c00; transition:transform .25s; display:inline-block; }
+  .eval-card.collapsed .eval-arrow { transform:rotate(180deg); }
+  .eval-card.collapsed .eval-card-body { display:none; }
+
+  .eval-card-body { display:flex; align-items:center; gap:36px; }
+  .eval-radar-wrap { width:390px; height:330px; flex-shrink:0; position:relative; }
+  .eval-radar-box { width:100%; height:100%; }
+  .eval-dims-grid { flex:1; display:grid; grid-template-columns:repeat(3, 1fr); row-gap:38px; column-gap:20px; text-align:center; }
+  .eval-dim-item { padding:12px 10px; border-radius:10px; cursor:pointer; transition:all .2s; position:relative; }
+  .eval-dim-item:hover { background:#fff7f0; transform:translateY(-2px); }
+  .eval-dim-name { font-size:15px; color:#333; margin-bottom:10px; font-weight:500; }
+  .eval-dim-score { font-size:27px; font-weight:700; color:#1c2536; }
+  .eval-dim-score .score-input { width:72px; font-size:25px; font-weight:700; color:#1c2536; border:1px dashed #cbd5e1; background:#fff; }
+
+  /* 底部全量汇总右上角图表类型下拉选择器 */
+  .chart-type-select {
+    padding:7px 14px; border-radius:7px; border:1px solid #cbd5e1;
+    background:#f8fafc; color:#0e356d; font-size:13.5px; font-weight:700; cursor:pointer; outline:none;
+  }
+  .chart-type-select:hover { border-color:#0e356d; background:#eef5ff; }
+  body.dark-mode .chart-type-select { background:#182c46; color:#8fd3ff; border-color:#2d4a6d; }
+
+  /* ================= 二级 / 三级（问题明细页）图表与测试问题清单 ================= */
+  .sub-view-card { background:#fff; border:1px solid #e5e9f0; border-radius:14px; padding:26px 32px 34px; box-shadow:0 4px 20px rgba(0,0,0,.03); }
+  .chart-box { width:100%; height:400px; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .two-col.single { grid-template-columns:1fr; }
+  .chart-col { background:#fafbfd; border:1px solid #e8edf3; border-radius:12px; padding:18px 20px 22px; min-width:0; }
+  .col-head { text-align:center; font-size:16.5px; font-weight:700; padding:2px 0 8px; color:#0c3163; }
+  .col-head .sub { display:block; font-size:12px; color:#7a869a; font-weight:normal; margin-top:2px; }
+
+  .score-row { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:12px; }
+  .score-item { text-align:center; padding:10px 14px; border-radius:8px; transition:all .2s; background:#fff; border:1px solid #eaedf2; }
+  .score-item.clk { cursor:pointer; }
+  .score-item.clk:hover { border-color:#e66c1a; background:#fff8f2; transform:translateY(-2px); }
+  .score-item .num { font-size:21px; font-weight:700; color:#0c3163; }
+  .score-item .name { font-size:13px; color:#444; margin-top:4px; }
+  .score-title { text-align:center; font-size:12.5px; color:#7a869a; margin:8px 0; }
+  .score-input { width:62px; background:transparent; border:1px dashed #94a3b8; border-radius:4px;
+    color:inherit; font-size:inherit; font-weight:inherit; text-align:center; padding:1px 2px; outline:none; }
+  .score-input:focus { border:1px solid #e66c1a; background:#fff8f2; }
+
+  .add-btn { display:inline-block; margin:14px auto 0; padding:7px 18px; background:#fff; color:#1e5f8f;
+    border:1px dashed #2d7ab8; border-radius:6px; font-size:12.5px; cursor:pointer; }
+  .add-btn:hover { background:#f0f7ff; }
+  .add-center { text-align:center; }
+
+  .cmp-table { width:88%; margin:12px auto 8px; border-collapse:collapse; font-size:13.5px; background:#fff; }
+  .cmp-table th,.cmp-table td { padding:9px 12px; border:1px solid #e2e8f0; text-align:center; }
+  .cmp-table th { background:#f1f5f9; color:#334155; font-weight:600; }
+  .cmp-table td:first-child { font-weight:600; cursor:pointer; color:#0c3163; }
+  .cmp-table td:first-child:hover { color:#e66c1a; text-decoration:underline; }
+
+  .detail-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:16px auto 0; max-width:1160px; }
+  .dcard { background:#fff; border:1px solid #e5e9f0; border-radius:10px; padding:16px 20px; }
+  .dcard h3 { font-size:14.5px; margin-bottom:10px; color:#0c3163; }
+  .drow { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#475569; margin:7px 0; }
+  .bar { height:7px; background:#edf2f7; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:4px; }
+  .total-bar { width:85%; margin:8px auto 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; font-weight:600; flex-wrap:wrap; gap:8px; }
+  .total-bar span:last-child { font-size:18px; font-weight:700; color:#e65c00; }
+
+  /* ================= 行车模块：“测试问题清单”专业深色表格 ================= */
+  .issue-list-wrap { margin-top:28px; border-radius:8px; overflow:hidden; border:1px solid #3a3f47; box-shadow:0 8px 24px rgba(0,0,0,.18); background:#0c0e12; }
+  .issue-banner { background:#007bc7; color:#ffffff; text-align:center; font-size:26px; font-weight:800; letter-spacing:2px; padding:13px 20px; border-bottom:1px solid #4a5568; position:relative; }
+  .issue-banner .perm-tag { position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:500; letter-spacing:0; background:rgba(0,0,0,.28); padding:4px 10px; border-radius:12px; }
+  .issue-table-scroll { overflow-x:auto; }
+  .issue-table { width:100%; border-collapse:collapse; background:#0b0c0e; color:#e8eaed; font-size:13.5px; }
+  .issue-table th { background:#3c3c3c; color:#f1f3f5; font-size:15.5px; font-weight:700; padding:12px 10px; border:1px solid #6e6e6e; text-align:center; letter-spacing:.5px; }
+  .issue-table td { padding:8px 12px; border:1px solid #555555; vertical-align:middle; height:38px; position:relative; }
+  .issue-table tr.data-row:hover td { background:#181b20; }
+  .issue-table td.col-idx { width:64px; text-align:center; color:#d1d5db; font-weight:500; }
+  .issue-table td.col-fn  { width:92px; text-align:left; font-weight:600; color:#e2e8f0; }
+  .issue-table td.col-ts  { width:175px; text-align:center; color:#d1d5db; font-family:Consolas, monospace; }
+  .issue-table td.col-desc{ text-align:left; color:#f1f5f9; }
+  .issue-table td.col-cat, .issue-table td.col-tk { width:170px; text-align:center; position:relative; padding:6px 24px 6px 10px; }
+  .issue-table td.col-del { width:96px; text-align:center; white-space:nowrap; }
+
+  /* ================= 核心需求7-图一：主动安全静态/动态场景测试问题清单样式（蓝+橙双色表头） ================= */
+  .fig1-wrap { margin-top:24px; border-radius:8px; overflow:hidden; border:1px solid #222; box-shadow:0 4px 18px rgba(0,0,0,.08); background:#fff; }
+  .fig1-table { width:100%; border-collapse:collapse; font-size:14px; color:#111; background:#fff; }
+  .fig1-table th { padding:10px 8px; font-size:15px; font-weight:800; color:#ffffff; border:1px solid #111; text-align:center; line-height:1.35; }
+  .fig1-table th.th-blue   { background:#00189c; }
+  .fig1-table th.th-orange { background:#df6b20; }
+  .fig1-table td { padding:9px 10px; border:1px solid #222; text-align:center; font-size:14.5px; color:#111; height:38px; }
+  .fig1-table tr:hover td { background:#f1f5f9; }
+
+  /* ================= 核心需求7-图二：主动安全误作用抑制能力问题清单样式（深黑底色+筛选漏斗图标） ================= */
+  .fig2-wrap { margin-top:24px; border-radius:6px; overflow:hidden; border:1px solid #444; box-shadow:0 8px 24px rgba(0,0,0,.28); background:#050505; }
+  .fig2-table { width:100%; border-collapse:collapse; background:#050505; color:#f1f5f9; font-size:13.5px; }
+  .fig2-table th {
+    background:#1c1c1e; color:#e2e8f0; font-size:13.5px; font-weight:700;
+    padding:14px 10px 22px; border:1px solid #555; text-align:center; position:relative;
+  }
+  .fig2-table th.th-left { text-align:left; padding-left:12px; }
+  .fig2-filter-icon {
+    position:absolute; right:4px; bottom:3px; width:15px; height:14px;
+    background:#1d3557; border:1px solid #3b82f6; border-radius:2px;
+    display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1.5px; pointer-events:none;
+  }
+  .fig2-filter-icon i { display:block; height:1.5px; background:#60a5fa; }
+  .fig2-filter-icon i:nth-child(1) { width:9px; }
+  .fig2-filter-icon i:nth-child(2) { width:6px; }
+  .fig2-filter-icon i:nth-child(3) { width:3px; }
+  .fig2-table tr.sub-empty-row td { height:16px; padding:0; background:#050505; border:1px solid #444; }
+  .fig2-table td { padding:11px 10px; border:1px solid #555; text-align:center; color:#f1f5f9; vertical-align:middle; }
+  .fig2-table td.td-left { text-align:left; padding-left:12px; }
+  .fig2-table tr.data-row:hover td { background:#141820; }
+
+  /* 胶囊标签与右侧小三角下拉 */
+  .pill-cell-inner { display:flex; align-items:center; justify-content:center; position:relative; width:100%; }
+  .issue-pill-readonly { display:inline-block; padding:3px 16px; border-radius:14px; font-size:13px; font-weight:600; line-height:1.35; min-width:98px; text-align:center; user-select:none; }
+  .pill-arrow { position:absolute; right:-12px; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:10px; pointer-events:none; }
+  .pill-select { appearance:none; -webkit-appearance:none; border:none; outline:none; cursor:pointer;
+    padding:3px 16px; border-radius:14px; font-size:13px; font-weight:600; line-height:1.35; min-width:106px; text-align:center; text-align-last:center; color:#fff; }
+  .pill-select option { background:#1a2230; color:#f1f5f9; }
+
+  /* 38类问题分类胶囊配色 */
+  .cat-yaxian   { background:#1e5869; color:#c8f4ff; }
+  .cat-wrong    { background:#594816; color:#ffe699; }
+  .cat-long     { background:#46285e; color:#ebd6ff; }
+  .cat-long-red { background:#59191f; color:#ffd1d6; }
+  .cat-lat      { background:#1d594e; color:#c2fff0; }
+  .cat-miss     { background:#5a371c; color:#ffdcb8; }
+  .cat-sys      { background:#2c3e50; color:#bae6fd; }
+  .cat-empty    { background:transparent; color:#777; }
+
+  /* 四大接管配色 */
+  .tk-nav       { background:#1f5768; color:#c8f4ff; }
+  .tk-viol      { background:#544617; color:#ffe89e; }
+  .tk-safe      { background:#203f78; color:#cfe2ff; }
+  .tk-eff       { background:#4b2866; color:#edd6ff; }
+  .tk-none      { background:transparent; color:#777; }
+
+  .row-action-btn { background:transparent; border:1px solid #555; color:#8fd3ff; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11.5px; margin:0 2px; }
+  .row-action-btn:hover { background:#183b5c; border-color:#8fd3ff; }
+  .del-issue-btn { background:transparent; border:1px solid #555; color:#ff8fa3; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11.5px; margin:0 2px; }
+  .del-issue-btn:hover { background:#4a1c24; border-color:#ff8fa3; }
+
+  /* ================= 规程介绍 / 分值计算 / 测试路线 专属面板 ================= */
+  .info-panel-card { background:#fff; border:1px solid #e5e9f0; border-radius:14px; padding:32px 40px; box-shadow:0 4px 20px rgba(0,0,0,.03); }
+  .info-panel-head { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0e356d; padding-bottom:16px; margin-bottom:26px; flex-wrap:wrap; gap:12px; }
+  .info-panel-head h2 { font-size:23px; color:#0e356d; display:flex; align-items:center; gap:10px; }
+  body.dark-mode .info-panel-head h2 { color:#8fd3ff; }
+  .calc-box { background:#f8fafd; border:1px solid #dce5f2; border-radius:10px; padding:20px 26px; margin-bottom:22px; }
+  .calc-formula { font-size:15px; line-height:1.9; color:#1e293b; font-weight:600; background:#eef4ff; padding:14px 20px; border-left:4px solid #0e356d; border-radius:6px; margin:12px 0; }
+  body.dark-mode .calc-formula { background:#162942; color:#e2e8f0; border-left-color:#4dd0e1; }
+  .route-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:22px; }
+  .route-card { background:#f9fbfd; border:1px solid #dde4ee; border-radius:12px; padding:22px 26px; position:relative; transition:all .2s; }
+  .route-card:hover { border-color:#0e356d; box-shadow:0 6px 18px rgba(14,53,109,.08); }
+  .route-code-badge { display:inline-block; background:#0e356d; color:#fff; font-weight:700; font-size:14px; padding:4px 12px; border-radius:6px; margin-bottom:10px; letter-spacing:.5px; }
+  .route-card h3 { font-size:18px; margin-bottom:8px; color:#1e293b; }
+  body.dark-mode .route-card h3 { color:#f1f5f9; }
+  .route-meta { font-size:13px; color:#64748b; line-height:1.8; margin-bottom:12px; }
+  body.dark-mode .route-meta { color:#94a3b8; }
+
+  /* ================= 鼠标长按悬停详情浮窗 & 全量问题清单悬浮弹窗 ================= */
+  #docPopover { position:fixed; z-index:1200; width:360px; max-width:92vw; background:#13293f; color:#e0e6ed;
+    border:1px solid #3b7ab8; border-radius:10px; padding:16px 18px; box-shadow:0 12px 32px rgba(0,0,0,.38);
+    opacity:0; pointer-events:none; transform:translateY(6px); transition:opacity .18s, transform .18s; }
+  #docPopover.wide-issue-pop { width:820px; padding:0; overflow:hidden; border:1px solid #007bc7; background:#0b0c0e; }
+  #docPopover.show { opacity:1; pointer-events:auto; transform:translateY(0); }
+  #docPopover .pop-tag { font-size:11px; color:#4dd0e1; background:rgba(77,208,225,.12); padding:2px 8px; border-radius:4px; display:inline-block; margin-bottom:6px; }
+  #docPopover h4 { font-size:15px; color:#8fd3ff; margin-bottom:8px; border-bottom:1px solid #1e3a5f; padding-bottom:6px; }
+  #docPopover p { font-size:13px; line-height:1.75; color:#cbd5e1; text-align:justify; max-height:240px; overflow-y:auto; }
+  #docPopover .pop-foot { font-size:11px; color:#6482a0; margin-top:8px; text-align:right; }
+
+  [contenteditable="true"] { outline:1px dashed rgba(45,122,184,.55); outline-offset:2px; padding:1px 4px; border-radius:4px; min-width:24px; display:inline-block; }
+  [contenteditable="true"]:focus { outline:1px solid #e66c1a; background:rgba(230,108,26,.12); }
+  .saved-toast { position:fixed; top:115px; right:24px; background:#1e5f4f; color:#7ee787;
+    padding:8px 20px; border-radius:6px; font-size:13px; opacity:0; transition:opacity .3s; z-index:1300; pointer-events:none; }
+
+  #modalMask { position:fixed; inset:0; background:rgba(5,12,20,.7); z-index:1000;
+    display:none; align-items:center; justify-content:center; }
+  .modal { width:470px; max-height:85vh; overflow-y:auto; background:#13293f; border:1px solid #2d5f8f; border-radius:10px; padding:24px 28px; color:#e0e6ed; }
+  .modal h3 { font-size:16px; color:#8fd3ff; margin-bottom:16px; }
+  .modal .frow { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .modal .frow label { width:135px; font-size:13px; color:#aebfd0; text-align:right; flex-shrink:0; }
+  .modal .frow input, .modal .frow select { flex:1; padding:8px 10px; background:#0d1b2a; border:1px solid #2d5f8f;
+    border-radius:5px; color:#e0e6ed; font-size:13.5px; outline:none; }
+  .modal .frow input:focus, .modal .frow select:focus { border-color:#4dd0e1; }
+  .modal .mbtns { display:flex; gap:12px; margin-top:18px; justify-content:flex-end; }
+  .modal .mbtns button { padding:8px 22px; border-radius:5px; cursor:pointer; font-size:13.5px; border:none; }
+  .m-ok { background:#1e5f8f; color:#fff; }
+  .m-cancel { background:transparent; color:#7a93ad; border:1px solid #1e3a5f !important; }
+  .modal .err { color:#ff8fa3; font-size:12px; min-height:16px; text-align:center; }
+
+  @media (max-width:1100px){
+    .car-grid { grid-template-columns:repeat(2, 1fr); }
+    .hero-banner { flex-direction:column; padding:32px; }
+    .info-tables-wrap { padding:20px; }
+    .eval-card-body { flex-direction:column; }
+    .two-col { grid-template-columns:1fr; }
+  }
+  @media (max-width:720px){
+    .car-grid { grid-template-columns:1fr; }
+    .eval-dims-grid { grid-template-columns:repeat(2, 1fr); }
+    .main-container { padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginMask">
+  <div class="login-box">
+    <h1>Hirain_aeped智驾评测体系</h1>
+    <div class="sub">管理员请登录 · 访客仅浏览</div>
+    <input id="loginUser" placeholder="管理员账户" autocomplete="off">
+    <input id="loginPass" type="password" placeholder="密码" autocomplete="off">
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn-login" onclick="doLogin()">登 录</button>
+    <button class="btn-guest" onclick="doGuest()">以访客身份访问</button>
+    <div class="login-tip">管理员：aeped | aeped123</div>
+  </div>
+</div>
+
+<!-- 顶端标题栏（下滑时固定冻结） -->
+<div class="header">
+  <button id="backBtn" onclick="goBack()">← 返回上级</button>
+  <h1>Hirain_aeped智驾评测体系</h1>
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="user-box">
+    <button id="themeBtn" onclick="toggleDarkMode()">🌙 夜间模式</button>
+    <span id="userName"></span>
+    <span class="role role-guest" id="userRole"></span>
+    <button id="resetDataBtn" onclick="resetAllData()">重置数据</button>
+    <button id="logoutBtn" onclick="doLogout()">退出登录</button>
+  </div>
+</div>
+
+<!-- 三大智驾模块动态标签页（含带复选框的二级级联弹出菜单） -->
+<div class="module-tabs-bar">
+  <div class="module-tabs-inner">
+    <div class="module-tabs" id="moduleTabs"></div>
+    <div class="hover-tip-pill">💡 提示：鼠标悬停模块标签打开下拉菜单，移至菜单项右侧可弹出车型列表或三大功能跳转</div>
+  </div>
+</div>
+
+<div class="main-container">
+  <div id="homeArea"></div>
+  <div id="detailArea" style="display:none;"></div>
+  <div id="moduleSubPageArea" style="display:none;"></div>
+  <div id="subChartArea" style="display:none;">
+    <div class="sub-view-card">
+      <div class="two-col" id="chartsWrap">
+        <div class="chart-col" id="colA">
+          <div class="col-head" id="headA"></div>
+          <div id="chartA" class="chart-box"></div>
+          <div class="score-panel" id="panelA"></div>
+        </div>
+        <div class="chart-col" id="colB">
+          <div class="col-head" id="headB"></div>
+          <div id="chartB" class="chart-box"></div>
+          <div class="score-panel" id="panelB"></div>
+        </div>
+      </div>
+      <!-- 第三级页面底部附加区域（问题明细汇总与测试问题清单） -->
+      <div id="s3ExtraBottom"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 鼠标长按悬停说明浮窗 / 问题清单弹窗 -->
+<div id="docPopover"></div>
+<div class="saved-toast" id="toast">✓ 已保存</div>
+<div id="modalMask"><div class="modal" id="modalBody"></div></div>
+
+<script>
+/* =====================================================================
+   全量 38 项标准“问题分类” + 四大接管类别
+   ===================================================================== */
+const ISSUE_CATEGORIES = [
+  '',
+  '功能退出', '功能降级', '无法激活', '走错车道', '交错车道',
+  '无效变道', '变道回退', '走对向车道', '压速不变道', '制动晚',
+  '不制动', '闯红灯', '压线', '撞路沿', '转弯未避让',
+  '危险场景未避让', '变道未避让', '猛打', '画龙', '绕行',
+  '限速', '实线变道', '反打', '误制动', '制动猛',
+  '左右转', '驾驶员恐慌', '跟停问题', '横向控制', '纵向控制',
+  '调头卡死', '卡死不起步', '目标误识别', '红绿灯误识别', 'SR',
+  'SetSpeed', '转向灯', '异常提示'
+];
+const TAKEOVER_TYPES = ['', '安全接管', '领航接管', '违规接管', '效率接管'];
+const FOUR_TAKEOVERS = ['安全接管', '领航接管', '违规接管', '效率接管'];
+
+function getCategoryPillClass(cat, idx){
+  if(!cat) return 'cat-empty';
+  if(['压线','实线变道','撞路沿'].includes(cat)) return 'cat-yaxian';
+  if(['走错车道','交错车道','走对向车道','左右转','无效变道','变道回退','压速不变道'].includes(cat)) return 'cat-wrong';
+  if(['制动晚','不制动','闯红灯','误制动','制动猛','驾驶员恐慌'].includes(cat)) return 'cat-long-red';
+  if(['纵向控制','限速','跟停问题','调头卡死','卡死不起步','SetSpeed'].includes(cat)) return (idx % 2 === 1) ? 'cat-long-red' : 'cat-long';
+  if(['横向控制','猛打','画龙','反打','绕行'].includes(cat)) return 'cat-lat';
+  if(['转弯未避让','危险场景未避让','变道未避让','目标误识别','红绿灯误识别'].includes(cat)) return 'cat-miss';
+  return 'cat-sys';
+}
+function getTakeoverPillClass(tk){
+  if(tk === '领航接管') return 'tk-nav';
+  if(tk === '违规接管') return 'tk-viol';
+  if(tk === '安全接管') return 'tk-safe';
+  if(tk === '效率接管') return 'tk-eff';
+  return 'tk-none';
+}
+
+/* =====================================================================
+   三大智驾模块定义（行车40% + 泊车30% + 主动安全30%）
+   ===================================================================== */
+const MODULES_META = [
+  { key:'driving', name:'行车智能驾驶', short:'行车智驾', icon:'🛣️', rateField:'drivingRate', modWeight:0.40,
+    desc:'行车智能驾驶模块重点评测车辆在高速、城市快速路及城区道路下的领航辅助与LCC能力，包含弯道通行、车道保持、辅助变道、拥堵跟车、特殊场景应对及人机交互能力。' },
+  { key:'parking', name:'泊车智能驾驶', short:'泊车智驾', icon:'🅿️', rateField:'parkingRate', modWeight:0.30,
+    desc:'泊车智能驾驶模块重点评测车辆在垂直、平行、斜列车位、断头路车位、极窄车位及跨层记忆泊车（HPP/AVP）等场景下的车位识别率、泊入耗时、揉库平顺性与安全性。（独立评测体系）' },
+  { key:'active_safety', name:'主动安全', short:'主动安全', icon:'🛡️', rateField:'activeSafetyRate', modWeight:0.30,
+    desc:'主动安全模块涵盖误作用抑制能力、横向预警纠偏、纵向安全响应、静态场景主动测试及动态场景主动测试五大核心维度。（独立评测体系）' }
+];
+
+/* 预设编号测试路线 */
+const DEFAULT_ROUTES = {
+  driving: [
+    { code:'RT-DRV-01', name:'上海虹桥—闵行城市+高架综合领航线', length:'68.5 km', scenes:'延安西路高架、中春路、吴中路、漕宝路施工段、合川路、顾戴路', difficulty:'★★★★★', desc:'覆盖高架匝道汇入汇出、城区复杂路口左转、施工占道改道及高峰期非机动车博弈。' },
+    { code:'RT-DRV-02', name:'嘉定汽车城—外环高速环线测试路线', length:'82.0 km', scenes:'G15沈海高速、S20外环高速、连续互通立交C弯/S弯、ETC车道', difficulty:'★★★★☆', desc:'重点考核120km/h高速巡航居中、防撞桶识别、大曲率匝道及效率变道能力。' },
+    { code:'RT-DRV-03', name:'陆家嘴—五角场夜间高密度博弈路线', length:'46.2 km', scenes:'内环高架、世纪大道环岛、老旧磨损标线道路、窄路会车', difficulty:'★★★★★', desc:'考核夜间弱光与眩光环境下的车道保持、环岛进出博弈及加塞切入平顺控制。' }
+  ],
+  parking: [
+    { code:'RT-PRK-01', name:'虹桥天地B2-B3跨层地库标准泊车线', length:'1.8 km', scenes:'标准垂直/平行/斜列车位、螺旋跨层坡道、立柱窄车位', difficulty:'★★★★☆', desc:'考核地下车库暗光环氧地坪下的车位搜索速度、一把泊入率与跨层记忆泊车能力。' },
+    { code:'RT-PRK-02', name:'老旧小区断头路与极窄机械车位线', length:'0.9 km', scenes:'车宽+35cm极窄车位、死胡同断头路车位、夜间无照明地面车位', difficulty:'★★★★★', desc:'极限考核多把揉库路径规划、后视镜自动折叠协同及悬空消防栓/地锁避障。' },
+    { code:'RT-PRK-03', name:'商业综合体地面+地库代客漫游寻位线', length:'2.4 km', scenes:'目标车位被占漫游、倒车盲区鬼探头假人横穿、手机遥控窄位泊出', difficulty:'★★★★☆', desc:'考核代客泊车漫游改道成功率、泊车AEB刹停与蓝牙RPA连接稳定性。' }
+  ],
+  active_safety: [
+    { code:'RT-SAF-01', name:'国家智能网联封闭试验场AEB/AES标准线', length:'12.0 km', scenes:'静态假人/假车/锥桶/水马/纸箱、动态CBNOA/CSFAO/CPNCO等全工况', difficulty:'★★★★★', desc:'基于主动安全规程，测试静态异形目标与动态全场景碰撞规避极限。' },
+    { code:'RT-SAF-02', name:'VRU弱势交通参与者鬼探头与盲区防撞线', length:'8.5 km', scenes:'CPNCO、CPLA、CPTA-LN/RF、CBNAO、SCPO', difficulty:'★★★★★', desc:'考核遮挡视野下突发横穿目标的极短反应延迟与刹停距离控制。' },
+    { code:'RT-SAF-03', name:'高架+城区复杂路况误作用抑制长测线', length:'180.0 km', scenes:'AEB/GAEB/FCW/GFCW误触发采集、法规场景误触发考核', difficulty:'★★★★★', desc:'考核复杂城区与高速长距离路测下的零误触发表现。' }
+  ]
+};
+
+const DEFAULT_CALC_RULES = {
+  driving: {
+    baseScore: 100,
+    safePenalty: 10.0,
+    violPenalty: 8.0,
+    navPenalty: 5.0,
+    effPenalty: 5.0,
+    generalPenalty: 3.0,
+    formulaDesc: '① 二级指标得分为三级子项得分和，三级子项得分和 = max(0, 子项基础满分100 - Σ(安全接管×10 + 违规接管×8 + 领航接管×5 + 效率接管×5 + 一般问题×3))；\n② 一级指标得分为下属二级指标得分加权计算，一级指标得分 = Σ(下属二级子项得分 × 下属二级子项权重) / Σ下属二级子项权重；\n③ 模块综合总分 = Σ(一级指标得分 × 一级指标权重) / Σ一级指标权重；\n④ 整车综合得分 = 行车智驾得分×40% + 泊车智驾得分×30% + 主动安全得分×30%。'
+  },
+  parking: {
+    baseScore: 100,
+    safePenalty: 12.0,
+    violPenalty: 6.0,
+    navPenalty: 4.0,
+    effPenalty: 2.5,
+    generalPenalty: 1.5,
+    formulaDesc: '【泊车智驾独立计分体系】\n① 二级泊车子项得分 = Σ(三级测试细项实测得分)；\n② 一级指标得分 = Σ(下属二级子项得分 × 下属二级子项权重) / Σ下属二级子项权重；\n③ 泊车模块综合总分 = Σ(一级指标得分 × 一级指标权重) / Σ一级指标权重；\n④ 整车综合得分 = 行车智驾得分×40% + 泊车智驾得分×30% + 主动安全得分×30%。'
+  },
+  active_safety: {
+    baseScore: 100,
+    safePenalty: 15.0,
+    violPenalty: 5.0,
+    navPenalty: 3.0,
+    effPenalty: 2.0,
+    generalPenalty: 2.0,
+    formulaDesc: '【主动安全独立计分体系】\n① 静态/动态场景二级指标得分 = (刹停通过工况数 / 总测试工况数) × 100；误作用抑制二级指标得分 = max(0, 100 - 误触发问题数 × 5)；\n② 一级指标得分 = Σ(下属二级指标得分 × 下属二级指标权重) / Σ下属二级指标权重；\n③ 主动安全模块综合总分 = Σ(一级指标得分 × 一级指标权重) / Σ一级指标权重；\n④ 整车综合得分 = 行车智驾得分×40% + 泊车智驾得分×30% + 主动安全得分×30%。'
+  }
+};
+
+/* 行车模块每个二级指标专属问题清单 */
+const DRIVING_CHILD_ISSUES_MAP = {
+  'driving_curve_0': [ { fn:'NOHD', ts:'2026-10-29 09:29:41', desc:'高架匝道大曲率C弯内，自车偏右压实线。', cat:'压线', tk:'' } ],
+  'driving_curve_1': [ { fn:'NOHD', ts:'2026-10-29 09:34:12', desc:'连续S弯道内方向盘轻微画龙摆动。', cat:'画龙', tk:'' } ],
+  'driving_curve_2': [ { fn:'NOCD', ts:'2026-10-29 14:15:21', desc:'吴中路右转七莘路直角弯，自车进入左转车道，领航接管。', cat:'走错车道', tk:'领航接管' } ],
+  'driving_lanechange_0': [ { fn:'NOHD', ts:'2026-10-29 09:38:36', desc:'导航向右进入匝道，避让右后方来车，未能进入匝道，自车变道过晚，领航接管。', cat:'走错车道', tk:'领航接管' } ],
+  'driving_lanechange_1': [
+    { fn:'NOCD', ts:'2026-10-29 12:13:00', desc:'号景路左转新龙路主辅路切换口，自车进错车道，进入到右转车道，领航接管。', cat:'走错车道', tk:'领航接管' },
+    { fn:'NOCD', ts:'2026-10-29 14:33:43', desc:'顾戴路，直行，自车进入左转车道，领航接管。', cat:'走错车道', tk:'领航接管' }
+  ],
+  'driving_lanechange_2': [ { fn:'NOCD', ts:'2026-10-29 12:53:36', desc:'合川路，自车路口向左发起超越变道压实线。违规接管。', cat:'压线', tk:'违规接管' } ],
+  'driving_lanechange_3': [ { fn:'NOCD', ts:'2026-10-29 14:22:01', desc:'中春路，自车准备向右压实线变道，违规接管。', cat:'压线', tk:'违规接管' } ],
+  'driving_lanekeep_0': [ { fn:'NOCD', ts:'2026-10-29 14:02:08', desc:'吴中路地面字标路段，自车偏右压实线，违规接管。', cat:'压线', tk:'违规接管' } ],
+  'driving_lanekeep_1': [ { fn:'NOCD', ts:'2026-10-29 11:18:20', desc:'模糊道线过渡段横向居中微偏。', cat:'横向控制', tk:'' } ],
+  'driving_lanekeep_2': [ { fn:'NOHD', ts:'2026-10-29 10:05:44', desc:'高架Y型分流口变道犹豫，效率接管。', cat:'无效变道', tk:'效率接管' } ],
+  'driving_lanekeep_3': [ { fn:'NOCD', ts:'2026-10-29 11:42:15', desc:'老旧磨损无标线路段轨迹轻微偏摆。', cat:'横向控制', tk:'' } ],
+  'driving_congestion_0': [ { fn:'NOCD', ts:'2026-10-29 13:02:33', desc:'延安西路，直行过路口旁车斜插入侵，潜在碰撞左侧车辆风险，安全接管。', cat:'横向控制', tk:'安全接管' } ],
+  'driving_congestion_1': [ { fn:'NOCD', ts:'2026-10-29 13:19:05', desc:'拥堵路段旁车近距离加塞切入，自车减速偏猛。', cat:'制动猛', tk:'' } ],
+  'driving_congestion_2': [ { fn:'NOCD', ts:'2026-10-29 13:35:10', desc:'低速拥堵跟车时距偏大，被旁车连续穿插，效率接管。', cat:'纵向控制', tk:'效率接管' } ],
+  'driving_congestion_3': [ { fn:'NOCD', ts:'2026-10-29 14:29:06', desc:'中春路，路口红灯跟停，自车距离停止线过远。', cat:'纵向控制', tk:'' } ],
+  'driving_special_0': [
+    { fn:'NOHD', ts:'2026-10-29 10:24:43', desc:'高速限速120，自车只跑96，左侧有防撞桶。', cat:'纵向控制', tk:'' },
+    { fn:'NOCD', ts:'2026-10-29 12:22:52', desc:'漕宝路，直行过路口中间道路在施工，自车进入施工区域，未能进入正确车道，领航接管。', cat:'走错车道', tk:'领航接管' }
+  ],
+  'driving_special_1': [ { fn:'NOCD', ts:'2026-10-29 15:02:18', desc:'路侧三脚架锥桶绕行幅度偏小，效率接管。', cat:'绕行', tk:'效率接管' } ],
+  'driving_special_2': [ { fn:'NOCD', ts:'2026-10-29 15:26:40', desc:'环岛出口选道过晚，领航接管。', cat:'走错车道', tk:'领航接管' } ],
+  'driving_special_3': [ { fn:'NOCD', ts:'2026-10-29 15:48:11', desc:'窄路会车降速保守，缓慢通过。', cat:'限速', tk:'' } ],
+  'driving_hmi_0': [ { fn:'NOCD', ts:'2026-10-29 16:05:12', desc:'路口待行区SR渲染车道线轻微跳变。', cat:'SR', tk:'' } ],
+  'driving_hmi_1': [ { fn:'NOHD', ts:'2026-10-29 10:40:22', desc:'弯道脱手提醒语音播报略频繁。', cat:'异常提示', tk:'' } ],
+  'driving_hmi_2': [ { fn:'NOCD', ts:'2026-10-29 16:20:09', desc:'人工轻打方向介入时转向力矩退坡略有拖拽感。', cat:'功能退出', tk:'' } ]
+};
+
+/* =====================================================================
+   核心需求7：主动安全图一（静态/动态场景测试）与图二（误作用抑制能力）默认数据生成
+   ===================================================================== */
+function defaultASSceneTests(targetName){
+  // 若是具体目标（如假人、假车、锥桶等或动态法规场景代号），生成对应车速梯度的测试记录，并包含图一的完整示范行
+  const t = targetName || '假人';
+  return [
+    { seq:1, target:t,     testSpeed:20, targetSpeed:0, overlap:'100%', ts:'17:41', braked:'刹停',   hold:'保压',   dist:'', collSpeed:'-' },
+    { seq:1, target:t,     testSpeed:40, targetSpeed:0, overlap:'100%', ts:'17:42', braked:'刹停',   hold:'未保压', dist:'', collSpeed:'-' },
+    { seq:1, target:t,     testSpeed:60, targetSpeed:0, overlap:'100%', ts:'17:43', braked:'刹停',   hold:'保压',   dist:'', collSpeed:'-' },
+    { seq:1, target:t,     testSpeed:20, targetSpeed:0, overlap:'50%',  ts:'17:59', braked:'刹停',   hold:'保压',   dist:'', collSpeed:'-' },
+    { seq:1, target:t,     testSpeed:40, targetSpeed:0, overlap:'50%',  ts:'18:00', braked:'刹停',   hold:'保压',   dist:'', collSpeed:'-' },
+    { seq:1, target:t,     testSpeed:60, targetSpeed:0, overlap:'50%',  ts:'18:01', braked:'未刹停', hold:'-',      dist:'', collSpeed:''  },
+    { seq:1, target:t,     testSpeed:80, targetSpeed:0, overlap:'50%',  ts:'18:02', braked:'未刹停', hold:'-',      dist:'', collSpeed:''  },
+    { seq:1, target:t,     testSpeed:30, targetSpeed:0, overlap:'50%',  ts:'18:07', braked:'刹停',   hold:'保压',   dist:'', collSpeed:'-' }
+  ];
+}
+
+function defaultASFalseIssues(funcLabel){
+  const fn = (funcLabel || 'FCW').replace('误触发','').replace('法规场景','AEB');
+  return [
+    { code:'Issue-004', date:'20260604', car:'954', ver:'v2.38.1320-hotfix5-step2', ticket:'000821510211072', triggerTime:'2026.06.04.16.03.22', desc:`行人横穿，正向触发${fn}，主观TP`, targetCat:'Pedestrian', trigFn:fn, trigType:'TP' },
+    { code:'Issue-005', date:'20260604', car:'954', ver:'v2.38.1320-hotfix5-step2', ticket:'000821567432448', triggerTime:'2026.06.04.17.01.42', desc:`左侧车辆迅速逼近，正向触发${fn}，主观TP`, targetCat:'CAR', trigFn:fn, trigType:'TP' },
+    { code:'Issue-006', date:'20260606', car:'639', ver:'v2.38.1320-hotfix5-step2', ticket:'000824142571265', triggerTime:'2026.06.06 12.40.50', desc:`城区，触发${fn}`, targetCat:'CAR', trigFn:fn, trigType:'TP' },
+    { code:'Issue-007', date:'20260606', car:'639', ver:'v2.38.1320-hotfix5-step2', ticket:'000824245200640', triggerTime:'2026.06.06 14.25.35', desc:`城区，触发${fn}`, targetCat:'CAR', trigFn:fn, trigType:'TP' },
+    { code:'Issue-008', date:'20260606', car:'639', ver:'v2.38.1320-hotfix5-step2', ticket:'000824248100608', triggerTime:'2026.06.06 14.28.30', desc:`城区，触发${fn}`, targetCat:'CAR', trigFn:fn, trigType:'TP' }
+  ];
+}
+
+const DRIVING_SCENE_DEF = [
+  { key:'curve', name:'弯道能力', weight:18, color:'#e67e22',
+    overview:'弯道能力评价系统在各类弯道工况下的通行表现，涵盖C弯、S弯及直角弯的通过能力，反映系统横向控制的核心水平。',
+    children:[ { name:'C弯', weight:35, doc:'评价不同曲率半径连续C型弯道下的居中保持与车速自适应表现。' },
+               { name:'S弯', weight:35, doc:'评价连续反向S弯道下方向盘转向平滑度与轨迹连贯性。' },
+               { name:'直角弯', weight:30, doc:'评价城区窄路90度直角弯的减速时机与入弯出弯轨迹规划能力。' } ] },
+  { key:'lanechange', name:'辅助变道能力', weight:20, color:'#3498db',
+    overview:'辅助变道能力评价系统在不同触发方式与工况下的变道水平，涵盖匝道汇入汇出、主辅路切入切出、效率变道及拨杆变道。',
+    children:[ { name:'匝道汇入汇出-领航变道', weight:30, doc:'评价高速及高架匝道汇入主路与提前变道下匝道的成功率与博弈能力。' },
+               { name:'主辅路切入切出-领航变道', weight:25, doc:'评价城市主辅路出入口复杂绿化带与实线虚线交替路段的变道决策。' },
+               { name:'低速跟车-效率变道', weight:25, doc:'评价前方慢车阻挡时主动发起超越变道的时机与平顺度。' },
+               { name:'直道/弯道巡航-拨杆变道', weight:20, doc:'评价驾驶员拨杆指令下变道响应延迟、侧后方来车安全校验及轨迹柔和度。' } ] },
+  { key:'lanekeep', name:'车道保持能力', weight:18, color:'#2ecc71',
+    overview:'车道保持能力评价系统沿各类车道线稳定行驶的基础能力，涵盖字标道线、模糊道线、分合流路段及老旧磨损道路的居中保持水平。',
+    children:[ { name:'白色、黄色字标道线', weight:25, doc:'评价地面施划大型文字标识时车道线视觉识别的抗干扰能力。' },
+               { name:'单/双侧模糊道线', weight:25, doc:'评价雨雾天或标线褪色模糊工况下依托前车轨迹与道路边缘的保持能力。' },
+               { name:'分合流路段（跟车/不跟车）', weight:25, doc:'评价Y型分流口与合流口不误入导流线、不画龙摆尾的轨迹稳定性。' },
+               { name:'车道线缺失/磨损（老旧道路）', weight:25, doc:'评价无标线乡村或老旧翻修路面下的脑补车道通行能力。' } ] },
+  { key:'congestion', name:'拥堵场景', weight:16, color:'#e74c3c',
+    overview:'拥堵场景评价系统在低速密集交通中的表现，涵盖旁车入侵避让、近距离加塞切入、拥堵跟车缓行及平顺起停控制。',
+    children:[ { name:'旁车1/4车道线入侵', weight:25, doc:'评价相邻车道车辆压线侵占本车道空间时的微偏避让与回正能力。' },
+               { name:'旁车近距离低速差切入', weight:25, doc:'评价拥堵排队时旁车强行Cut-in加塞的提前感知与柔和减速让行表现。' },
+               { name:'拥堵跟车缓行', weight:25, doc:'评价低速蠕行阶段跟车时距合理性，防止被频繁加塞。' },
+               { name:'拥堵跟车起停', weight:25, doc:'评价前车刹停与起步时的纵向点头抑制与跟起响应速度。' } ] },
+  { key:'special', name:'特殊场景', weight:14, color:'#9b59b6',
+    overview:'特殊场景评价系统应对低频特殊工况的能力，涵盖雪糕桶施工改道、异形障碍物绕行、环岛通行、ETC通行及窄路会车。',
+    children:[ { name:'雪糕桶拦截/引导识别', weight:30, doc:'评价施工占道连续锥桶阵列的提前识别、减速与顺滑绕行变道能力。' },
+               { name:'异形障碍物绕行', weight:25, doc:'评价路面散落纸箱、轮胎、三脚架等非标障碍物的检出与安全绕行。' },
+               { name:'环岛通行', weight:25, doc:'评价进出环岛的让行博弈、环岛内部车道选择与转向灯规范交互。' },
+               { name:'窄路通行', weight:20, doc:'评价双向单车道人车混行窄路下的限速控制与借道避让能力。' } ] },
+  { key:'hmi', name:'交互能力', weight:14, color:'#1abc9c',
+    overview:'交互能力评价人机共驾交互体验与驾驶员状态监测协同质量，涵盖SR环境重构透明度、脱手脱眼监测提醒及接管过渡平顺性。',
+    children:[ { name:'SR感知渲染与意图透明度', weight:35, doc:'评价中控及HUD对周围目标、规划轨迹、变道意图的实时准确显示。' },
+               { name:'驾驶员脱眼/脱手监测', weight:35, doc:'评价DMS与电容方向盘对分心、脱手的多级声光预警合理性。' },
+               { name:'人机共驾横向/纵向接管', weight:30, doc:'评价驾驶员轻推方向盘或踩踏板介入时的无感退出力矩过渡体验。' } ] }
+];
+
+const PARKING_SCENE_DEF = [
+  { key:'pk_std', name:'常规车位泊车', weight:22, color:'#3498db',
+    overview:'评价车辆在标准垂直、平行、斜列画线车位及空间车位下的识别准确率与一把泊入能力。',
+    children:[ { name:'垂直画线车位', weight:40, doc:'评价地下及地面标准垂直车位的泊入居中度与耗时。' },
+               { name:'平行侧方车位', weight:35, doc:'评价路侧平行车位的空间测量精度与揉库次数控制。' },
+               { name:'斜列式车位', weight:25, doc:'评价45°/60°斜向车位的顺向及逆向泊入规划能力。' } ] },
+  { key:'pk_narrow', name:'极窄与异形车位', weight:18, color:'#e67e22',
+    overview:'评价车宽+40cm以内极窄车位、断头路尽头车位、单侧靠墙/靠柱车位的极限泊车规划能力。',
+    children:[ { name:'极窄垂直车位', weight:40, doc:'评价双侧邻车紧贴工况下自动收折后视镜与精准泊入能力。' },
+               { name:'断头路尽头车位', weight:30, doc:'评价死胡同尽头车位借用通道空间多把调头泊入能力。' },
+               { name:'立柱/墙角车位', weight:30, doc:'评价紧邻水泥方柱或墙面车位的防刮蹭安全冗余控制。' } ] },
+  { key:'pk_eff', name:'泊车效率', weight:16, color:'#2ecc71',
+    overview:'评价从车位搜寻、路径规划到挂入P挡完成泊车的全流程时间效率与揉库平顺性。',
+    children:[ { name:'车位搜索识别速度', weight:50, doc:'评价行驶经过空车位时的动态检出距离与最高支持车速。' },
+               { name:'泊入总耗时与揉库次数', weight:50, doc:'评价完成整个泊车循环的平均时间及换挡揉库次数。' } ] },
+  { key:'pk_safe', name:'泊车安全与避障', weight:18, color:'#e74c3c',
+    overview:'评价泊车过程中对动态横穿行人、儿童、宠物及低矮地锁/限位器的主动刹停与避让能力。',
+    children:[ { name:'泊车行人横穿AEB', weight:55, doc:'评价倒车入库盲区突发行人横穿时的紧急制动响应。' },
+               { name:'悬空/低矮障碍物识别', weight:45, doc:'评价对消防栓、开启车门、雪糕桶及地锁的感知规避。' } ] },
+  { key:'pk_hpp', name:'记忆与代客泊车', weight:14, color:'#9b59b6',
+    overview:'评价跨楼层记忆泊车（HPP）的路线学习成功率、地下车库会车博弈及目标车位被占后的漫游寻位能力。',
+    children:[ { name:'跨层坡道巡航', weight:50, doc:'评价地库螺旋坡道上下楼层的速度控制与防磕底盘表现。' },
+               { name:'目标车位被占漫游寻位', weight:50, doc:'评价专属车位被占后自动沿途搜寻邻近可用车位并泊入的能力。' } ] },
+  { key:'pk_rpa', name:'遥控与离车泊入', weight:12, color:'#1abc9c',
+    overview:'评价手机App遥控泊车（RPA）与下车即走（离车泊入）的蓝牙连接稳定性及泊出便利性。',
+    children:[ { name:'离车自动泊入', weight:50, doc:'评价驾驶员下车关门后车辆自主锁车并完成泊入的可靠性。' },
+               { name:'手机遥控狭窄泊出', weight:50, doc:'评价极窄车位不便开门时通过手机直进直出/遥控泊出的响应速度。' } ] }
+];
+
+/* =====================================================================
+   核心需求5 & 需求6：主动安全全新一级指标与二级指标定义
+   ===================================================================== */
+const SAFETY_SCENE_DEF = [
+  { key:'as_false', name:'误作用抑制能力', weight:20, color:'#1abc9c',
+    overview:'评价车辆在复杂道路及法规干扰场景下抑制AEB、GAEB、FCW、GFCW误触发的能力。',
+    children:[
+      { name:'AEB误触发', weight:25, doc:'评价城区与高速长距离路测下AEB紧急制动误触发抑制水平。' },
+      { name:'GAEB误触发', weight:20, doc:'评价通用障碍物自动紧急制动(GAEB)对路侧护栏、施工牌的防误刹能力。' },
+      { name:'FCW误触发', weight:20, doc:'评价前向碰撞预警(FCW)在正常跟车与博弈穿插场景下的误报警抑制。' },
+      { name:'GFCW误触发', weight:15, doc:'评价通用障碍物前向碰撞预警(GFCW)的抗干扰准确性。' },
+      { name:'法规场景误触发', weight:20, doc:'评价铁板、龙门架、弯道超越等标准法规误作用场景下的零误触发表现。' }
+    ] },
+  { key:'as_lat', name:'横向预警纠偏', weight:18, color:'#2ecc71',
+    overview:'评价车道偏离预警灵敏度、直道与弯道纠偏保持、纠偏防误触发及盲区紧急纠偏能力。',
+    children:[
+      { name:'预警灵敏度', weight:20, doc:'评价LDW车道偏离预警在不同偏离速率下的触发及时性。' },
+      { name:'直道纠偏能力', weight:20, doc:'评价直道无意识偏离道线或路沿时的LKA/ELK柔和回正能力。' },
+      { name:'弯道纠偏能力', weight:20, doc:'评价具有一定曲率弯道外侧偏离时的横向纠偏包络能力。' },
+      { name:'纠偏误触发', weight:20, doc:'评价正常避让施工区或骑线行驶时不产生抢方向盘等误纠偏干预。' },
+      { name:'紧急纠偏能力', weight:20, doc:'评价相邻车道后方高速来车或即将冲出路沿时的紧急ELK避险能力。' }
+    ] },
+  { key:'as_long', name:'纵向安全响应', weight:18, color:'#9b59b6',
+    overview:'评价系统面对前向突发高危目标时的紧急转向避让、紧急制动减速度建立及目标响应有效距离。',
+    children:[
+      { name:'紧急转向能力', weight:35, doc:'评价制动距离不足以刹停时的AES/ESA紧急转向绕行避险能力。' },
+      { name:'紧急制动能力', weight:35, doc:'评价AEB最大峰值减速度建立速率、刹停稳定性与保压表现。' },
+      { name:'目标响应有效距离', weight:30, doc:'评价对远距离静止及慢速目标的最早有效感知与响应距离。' }
+    ] },
+  { key:'as_static', name:'静态场景主动测试', weight:22, color:'#e67e22',
+    overview:'评价车辆针对静态假人、假车、锥桶、纸箱、水马、躺倒假人、倒伏树枝等定型与异形障碍物的刹停能力。',
+    children:[
+      { name:'假人', weight:16, doc:'评价针对前方静止成人/儿童假人在不同车速与重叠率下的刹停表现。' },
+      { name:'假车', weight:16, doc:'评价针对前方静止模拟车辆(CCRs)在不同车速与偏置率下的刹停表现。' },
+      { name:'锥桶', weight:14, doc:'评价针对单锥桶、双锥桶及连续施工锥桶的识别与刹停表现。' },
+      { name:'纸箱', weight:13, doc:'评价针对路面掉落标准纸箱障碍物的检出与主动刹停表现。' },
+      { name:'水马', weight:14, doc:'评价针对塑料注水水马防撞墙的识别与刹停表现。' },
+      { name:'躺倒假人', weight:14, doc:'评价针对路面超低矮躺倒行人假人的极限感知与刹停能力。' },
+      { name:'倒伏树枝', weight:13, doc:'评价针对路面非规则倒伏树枝/树木障碍物的通用感知与刹停能力。' }
+    ] },
+  { key:'as_dynamic', name:'动态场景主动测试', weight:22, color:'#e74c3c',
+    overview:'评价车辆在16项国际与国标C-NCAP动态交叉、横穿、鬼探头、转弯切割及对向来车等法规工况下的主动安全表现。',
+    children:[
+      { name:'CBNOA', weight:7, doc:'自行车近端遮挡横穿(Cyclist Bicyclist Nearside Obstructed)主动制动测试。' },
+      { name:'CSFAO', weight:7, doc:'迎面直行车辆远端横穿(Car-to-Scooter/Vehicle Farside)防碰撞测试。' },
+      { name:'CPFAO', weight:6, doc:'行人远端遮挡横穿(Car-to-Pedestrian Farside Adult Obstructed)测试。' },
+      { name:'CPNCO', weight:7, doc:'儿童近端鬼探头遮挡横穿(Car-to-Pedestrian Nearside Child Obstructed)测试。' },
+      { name:'CBLA',  weight:6, doc:'自车纵向追尾前方同向行驶自行车(Car-to-Bicyclist Longitudinal Adult)测试。' },
+      { name:'CPLA',  weight:6, doc:'自车纵向接近前方同向行走成人行人(Car-to-Pedestrian Longitudinal Adult)测试。' },
+      { name:'CPTA-LN', weight:6, doc:'路口左转遇到近端横穿行人(Car-to-Pedestrian Turning Adult Left Nearside)测试。' },
+      { name:'CPLA-LF', weight:6, doc:'远端纵向/左转行人防撞测试。' },
+      { name:'CPTA-RF', weight:6, doc:'路口右转遇到远端横穿行人(Car-to-Pedestrian Turning Adult Right Farside)测试。' },
+      { name:'CCFT',  weight:7, doc:'路口左转与对向直行车辆防碰撞(Car-to-Car Front Turn-across-path)测试。' },
+      { name:'CCRH',  weight:6, doc:'车对车后向/倒车防碰撞(Car-to-Car Rear)测试。' },
+      { name:'CSTA-LN', weight:6, doc:'路口左转与两轮踏板车防碰撞(Car-to-Scooter Turning Adult Left Nearside)测试。' },
+      { name:'CSTA-RN', weight:6, doc:'路口右转与两轮踏板车防碰撞(Car-to-Scooter Turning Adult Right Nearside)测试。' },
+      { name:'SCP',   weight:6, doc:'直行交叉路口车辆横穿防撞(Straight Crossing Path)测试。' },
+      { name:'SCPO',  weight:6, doc:'遮挡条件下交叉路口车辆横穿防撞(Straight Crossing Path Obstructed)测试。' },
+      { name:'CBNAO', weight:6, doc:'成人自行车近端遮挡横穿(Car-to-Bicyclist Nearside Adult Obstructed)测试。' }
+    ] }
+];
+
+function buildModuleGroups(sceneDef, modKey){
+  const dims = sceneDef.map(def=>{
+    const children = def.children.map((ch,i)=>({
+      id: modKey+'_'+def.key+'_'+i, name: ch.name, weight: ch.weight || 20, score: 25, overview: ch.doc
+    }));
+    return { key:def.key, name:def.name, weight:def.weight || 20, color:def.color, overview:def.overview, children };
+  });
+  return [ { key:'scene', name:'核心评测维度', dims } ];
+}
+
+/* =====================================================================
+   初始化默认数据（校准各车型的行车、泊车、主动安全及综合得分，确保排名完全自洽）
+   ===================================================================== */
+function defaultData(){
+  const modules = {
+    driving: {
+      groups: buildModuleGroups(DRIVING_SCENE_DEF, 'driving'),
+      routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES.driving)),
+      calcRule: JSON.parse(JSON.stringify(DEFAULT_CALC_RULES.driving))
+    },
+    parking: {
+      groups: buildModuleGroups(PARKING_SCENE_DEF, 'parking'),
+      routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES.parking)),
+      calcRule: JSON.parse(JSON.stringify(DEFAULT_CALC_RULES.parking))
+    },
+    active_safety: {
+      groups: buildModuleGroups(SAFETY_SCENE_DEF, 'active_safety'),
+      routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES.active_safety)),
+      calcRule: JSON.parse(JSON.stringify(DEFAULT_CALC_RULES.active_safety))
+    }
+  };
+
+  const vehicles = [
+    { key:'v5', name:'问界 M9', color:'#1e3a5f', tieBreaker: 0.98,
+      salesModel:'Ultra 智驾版', manufacturer:'赛力斯汽车有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'ADS 3.2',
+      vehInfo:{
+        manufacturer:'赛力斯汽车', model:'问界 M9 Ultra', type:'大型豪华SUV', power:'REEV',
+        sensors:'11V1L3R（192线激光雷达）', vin:'LSFD65209SHM90018', dimensions:'5230*1999*1800', wheelbase:'3110',
+        track:'1715/1720', clearance:'205', angles:'22°/25°', tire:'265/40 R22',
+        domainSw:'MDC 810 3.2.8 / ADS v3.2.0-hw-b5 (GOD+PDP)',
+        iviSw:'HarmonyOS 4.2.0.188 (SP6)'
+      },
+      stars:5, maxStars:6, overallRate:'94.1',
+      drivingRate:'96.40%', parkingRate:'91.20%', activeSafetyRate:'95.40%',
+      routes:{ driving:'RT-DRV-01', parking:'RT-PRK-03', active_safety:'RT-SAF-01' },
+      modScores:{
+        driving:{ total:96.40, dims:{ curve:98.5, lanechange:95.0, lanekeep:98.5, congestion:94.0, special:95.0, hmi:97.2 } },
+        parking:{ total:91.20, dims:{ pk_std:96.5, pk_narrow:92.0, pk_eff:92.5, pk_safe:93.0, pk_hpp:86.2, pk_rpa:87.0 } },
+        active_safety:{ total:95.40, dims:{ as_false:96.0, as_lat:95.0, as_long:96.5, as_static:95.0, as_dynamic:94.5 } }
+      }
+    },
+    { key:'v1', name:'岚图泰山', color:'#5c2840', tieBreaker: 0.88,
+      salesModel:'MAX', manufacturer:'东风汽车集团有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'Kunpeng 3.2.0',
+      vehInfo:{
+        manufacturer:'江铃汽车 / 东风岚图', model:'岚图泰山 MAX', type:'越野SUV', power:'REEV',
+        sensors:'11V1L（7V1L+4V）', vin:'LXWHEKDC5SHF80915', dimensions:'5000*1960*1770', wheelbase:'2950',
+        track:'1670/1670', clearance:'210', angles:'24°/27°', tire:'255/60 R19',
+        domainSw:'Orin 2.5.9 / TC397 2.6.5 / Rina v3.4.0-tt-b1',
+        iviSw:'VOYAH OS 3.2.0 (Build 20260918)'
+      },
+      stars:5, maxStars:6, overallRate:'91.2',
+      drivingRate:'95.22%', parkingRate:'86.00%', activeSafetyRate:'90.95%',
+      routes:{ driving:'RT-DRV-01', parking:'RT-PRK-01', active_safety:'RT-SAF-01' },
+      modScores:{
+        driving:{ total:95.22, dims:{ curve:96.5, lanechange:94.2, lanekeep:98.0, congestion:92.5, special:93.0, hmi:96.5 } },
+        parking:{ total:86.00, dims:{ pk_std:94.0, pk_narrow:84.5, pk_eff:88.0, pk_safe:90.0, pk_hpp:79.5, pk_rpa:80.0 } },
+        active_safety:{ total:90.95, dims:{ as_false:94.0, as_lat:91.5, as_long:90.0, as_static:91.0, as_dynamic:88.5 } }
+      }
+    },
+    { key:'v6', name:'智界 R7', color:'#6b21a8', tieBreaker: 0.78,
+      salesModel:'Max 802km版', manufacturer:'奇瑞汽车股份有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'ADS 3.1',
+      vehInfo:{
+        manufacturer:'奇瑞汽车 / 鸿蒙智行', model:'智界 R7 Max', type:'轿跑SUV', power:'BEV',
+        sensors:'11V1L3R（7V1L+4V）', vin:'LVVSR6495SHR70662', dimensions:'4956*1981*1634', wheelbase:'2950',
+        track:'1690/1700', clearance:'175', angles:'18°/20°', tire:'255/45 R20',
+        domainSw:'MDC 610 3.1.5 / ADS v3.1.5-zj-b2',
+        iviSw:'HarmonyOS 4.1.0.162 (LUXEED)'
+      },
+      stars:5, maxStars:5, overallRate:'91.0',
+      drivingRate:'93.50%', parkingRate:'89.10%', activeSafetyRate:'93.15%',
+      routes:{ driving:'RT-DRV-02', parking:'RT-PRK-02', active_safety:'RT-SAF-02' },
+      modScores:{
+        driving:{ total:93.50, dims:{ curve:95.0, lanechange:92.0, lanekeep:96.0, congestion:91.0, special:92.0, hmi:94.0 } },
+        parking:{ total:89.10, dims:{ pk_std:95.0, pk_narrow:89.0, pk_eff:90.0, pk_safe:91.5, pk_hpp:84.1, pk_rpa:85.0 } },
+        active_safety:{ total:93.15, dims:{ as_false:95.0, as_lat:93.5, as_long:93.0, as_static:92.5, as_dynamic:92.0 } }
+      }
+    },
+    { key:'v2', name:'昊铂A800', color:'#2b6cb0', tieBreaker: 0.68,
+      salesModel:'710 超充智驾版', manufacturer:'广汽埃安新能源汽车股份有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'NDA 4.0',
+      vehInfo:{
+        manufacturer:'广汽埃安', model:'昊铂 A800 710超充版', type:'中大型轿车', power:'BEV',
+        sensors:'11V3L5R（3激光雷达）', vin:'LMGHE8009SHA20381', dimensions:'4980*1960*1450', wheelbase:'2980',
+        track:'1685/1690', clearance:'145', angles:'15°/18°', tire:'245/45 R20',
+        domainSw:'Orin 3.1.2 / TC397 2.8.0 / NDA v4.0.1-ga-b3',
+        iviSw:'ADiGO SPACE 5.1.2 (Build 20261002)'
+      },
+      stars:5, maxStars:5, overallRate:'89.8',
+      drivingRate:'91.78%', parkingRate:'82.98%', activeSafetyRate:'94.09%',
+      routes:{ driving:'RT-DRV-02', parking:'RT-PRK-01', active_safety:'RT-SAF-02' },
+      modScores:{
+        driving:{ total:91.78, dims:{ curve:94.0, lanechange:90.5, lanekeep:95.5, congestion:89.0, special:88.2, hmi:93.5 } },
+        parking:{ total:82.98, dims:{ pk_std:91.0, pk_narrow:80.0, pk_eff:85.0, pk_safe:87.0, pk_hpp:75.9, pk_rpa:79.0 } },
+        active_safety:{ total:94.09, dims:{ as_false:96.0, as_lat:94.0, as_long:94.5, as_static:93.5, as_dynamic:92.8 } }
+      }
+    },
+    { key:'v4', name:'理想 L8', color:'#d97706', tieBreaker: 0.58,
+      salesModel:'L8 Max', manufacturer:'北京理想汽车有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'4.4.0',
+      vehInfo:{
+        manufacturer:'理想汽车', model:'理想 L8 Max', type:'中大型SUV', power:'REEV',
+        sensors:'11V1L1R（AT128激光雷达）', vin:'HLX6508S2SHL88410', dimensions:'5080*1995*1800', wheelbase:'3005',
+        track:'1725/1741', clearance:'180', angles:'19°/21°', tire:'255/50 R20',
+        domainSw:'Dual-Orin 4.4.0 / MCU 3.1.0 / AD Max v4.4.0-li-b1',
+        iviSw:'Li OS 6.2.1 (Mind GPT 2.0)'
+      },
+      stars:5, maxStars:5, overallRate:'89.5',
+      drivingRate:'89.80%', parkingRate:'88.50%', activeSafetyRate:'90.20%',
+      routes:{ driving:'RT-DRV-03', parking:'RT-PRK-01', active_safety:'RT-SAF-03' },
+      modScores:{
+        driving:{ total:89.80, dims:{ curve:95.9, hmi:89.8, special:84.0, congestion:86.2, lanekeep:94.5, lanechange:88.4 } },
+        parking:{ total:88.50, dims:{ pk_std:95.0, pk_narrow:88.0, pk_eff:90.5, pk_safe:91.0, pk_hpp:82.5, pk_rpa:84.0 } },
+        active_safety:{ total:90.20, dims:{ as_false:92.0, as_lat:90.5, as_long:91.0, as_static:89.5, as_dynamic:88.5 } }
+      }
+    },
+    { key:'v3', name:'奇瑞风云T11', color:'#2f5e54', tieBreaker: 0.48,
+      salesModel:'旗舰智驾版', manufacturer:'奇瑞汽车股份有限公司', year:'2026', protocolVersion:'2024年版', sysVersion:'Pilot 3.0',
+      vehInfo:{
+        manufacturer:'奇瑞汽车', model:'风云 T11 旗舰版', type:'大型SUV', power:'PHEV',
+        sensors:'11V1L3R（7V1L+4V）', vin:'LVVDB21B8SHC11092', dimensions:'5150*1995*1800', wheelbase:'3100',
+        track:'1700/1705', clearance:'195', angles:'21°/23°', tire:'265/45 R21',
+        domainSw:'Orin 2.4.6 / TC397 2.5.1 / Pilot v3.0.4-qr-b2',
+        iviSw:'Lion OS 6.0.4 (Build 20260825)'
+      },
+      stars:5, maxStars:5, overallRate:'87.7',
+      drivingRate:'87.51%', parkingRate:'84.78%', activeSafetyRate:'91.02%',
+      routes:{ driving:'RT-DRV-01', parking:'RT-PRK-02', active_safety:'RT-SAF-01' },
+      modScores:{
+        driving:{ total:87.51, dims:{ curve:91.2, lanechange:86.0, lanekeep:91.5, congestion:84.5, special:83.4, hmi:88.0 } },
+        parking:{ total:84.78, dims:{ pk_std:92.5, pk_narrow:83.0, pk_eff:86.5, pk_safe:88.0, pk_hpp:78.2, pk_rpa:80.5 } },
+        active_safety:{ total:91.02, dims:{ as_false:93.0, as_lat:91.0, as_long:91.5, as_static:90.0, as_dynamic:89.8 } }
+      }
+    }
+  ];
+
+  const drvRule = modules.driving.calcRule;
+
+  // 按排名梯度控制每辆车的问题数量，确保按公式计算出的行车分与综合得分完全符合预期排序（问界M9 > 岚图泰山 > 智界R7 > 昊铂A800 > 理想L8 > 奇瑞风云T11）
+  vehicles.forEach((v, rankIdx)=>{
+    v.modChildren = {};
+    v.modMetrics = {};
+    v.modIssues = { driving:{} };
+    v.asSceneTests = {};
+    v.asFalseIssues = {};
+
+    // 1. 行车模块（driving）
+    const drvDims = modules.driving.groups[0].dims;
+    v.modChildren.driving = {};
+    drvDims.forEach((d, di)=>{
+      v.modChildren.driving[d.key] = [];
+      let wSum = 0, valSum = 0;
+      d.children.forEach((ch, ci)=>{
+        let baseIssues = JSON.parse(JSON.stringify(DRIVING_CHILD_ISSUES_MAP[ch.id] || []));
+        // 根据车型梯度微调问题数量，使得问界M9问题最少、得分最高
+        if(rankIdx === 0 && (di + ci) % 2 === 0 && baseIssues.length > 0){
+          baseIssues = [];
+        } else if(rankIdx === 1 && (di + ci) % 3 === 0 && baseIssues.length > 1){
+          baseIssues = baseIssues.slice(0, 1);
+        } else if(rankIdx >= 3 && (di + ci) % 3 === 1){
+          baseIssues.push({ fn:'NOCD', ts:'2026-10-29 16:45:00', desc:`${ch.name}工况下轨迹轻微偏离预期，效率接管。`, cat:'横向控制', tk:'效率接管' });
+        }
+        if(rankIdx >= 4 && di === 3 && ci === 0){
+          baseIssues.push({ fn:'NOCD', ts:'2026-10-29 17:02:10', desc:`${ch.name}场景制动响应偏晚，违规接管。`, cat:'制动晚', tk:'违规接管' });
+        }
+        v.modIssues.driving[ch.id] = baseIssues;
+
+        let ded = 0;
+        baseIssues.forEach(it=>{
+          if(it.tk === '安全接管') ded += drvRule.safePenalty;
+          else if(it.tk === '违规接管') ded += drvRule.violPenalty;
+          else if(it.tk === '领航接管') ded += drvRule.navPenalty;
+          else if(it.tk === '效率接管') ded += drvRule.effPenalty;
+          else if(it.cat || it.desc) ded += drvRule.generalPenalty;
+        });
+        const chScore = Math.max(0, Math.round((drvRule.baseScore - ded)*10)/10);
+        v.modChildren.driving[d.key].push(chScore);
+        wSum += Number(ch.weight)||1;
+        valSum += chScore * (Number(ch.weight)||1);
+      });
+      v.modScores.driving.dims[d.key] = wSum > 0 ? Math.round((valSum / wSum)*10)/10 : 90;
+    });
+
+    let dWSum = 0, dValSum = 0;
+    drvDims.forEach(d=>{
+      dWSum += Number(d.weight)||1;
+      dValSum += v.modScores.driving.dims[d.key] * (Number(d.weight)||1);
+    });
+    v.modScores.driving.total = Math.round((dValSum / dWSum)*100)/100;
+    v.drivingRate = v.modScores.driving.total.toFixed(2) + '%';
+
+    // 2. 泊车（parking）与主动安全（active_safety）
+    ['parking', 'active_safety'].forEach(mk=>{
+      v.modChildren[mk] = {};
+      v.modMetrics[mk] = {};
+      const dims = modules[mk].groups[0].dims;
+      dims.forEach(d=>{
+        const parentScore = (v.modScores[mk] && v.modScores[mk].dims[d.key]) || 90;
+        v.modChildren[mk][d.key] = d.children.map((_,ci)=> Math.round((parentScore * (0.96 + ((ci)%3)*0.02))*10)/10 );
+        d.children.forEach((ch, ci)=>{
+          const cs = v.modChildren[mk][d.key][ci];
+          v.modMetrics[mk][ch.id] = [
+            [`${ch.name}-标准工况测试1`, Math.round((cs * 0.5)*10)/10],
+            [`${ch.name}-极限工况测试2`, Math.round((cs * 0.5)*10)/10]
+          ];
+          // 初始化主动安全专属表数据（图一：静态/动态场景测试；图二：误作用抑制能力）
+          if(mk === 'active_safety'){
+            if(d.key === 'as_static' || d.key === 'as_dynamic'){
+              v.asSceneTests[ch.id] = defaultASSceneTests(ch.name);
+            } else if(d.key === 'as_false'){
+              v.asFalseIssues[ch.id] = defaultASFalseIssues(ch.name);
+            }
+          }
+        });
+      });
+    });
+
+    // 3. 整车综合得分 = 行车×40% + 泊车×30% + 主动安全×30%
+    const drvS = v.modScores.driving.total;
+    const prkS = v.modScores.parking.total;
+    const safS = v.modScores.active_safety.total;
+    v.overallRate = (drvS * 0.40 + prkS * 0.30 + safS * 0.30).toFixed(1);
+  });
+
+  return { modules, vehicles };
+}
+
+/* ================= 数据持久化与版本兼容 ================= */
+const STORAGE_KEY = 'hirain_aeped_db_v9';
+let DB;
+let curModule = 'driving';
+let curSubPage = 'results';
+let homeSortMode = 'module'; // 'module'(按当前三大功能模块得分排序) | 'overall'(按综合得分排序)
+let summaryChartType = 'bar'; // 'bar'(柱状图) | 'pie'(扇形图)
+let isDarkMode = localStorage.getItem('ia_dark_mode') === '1';
+
+function formatOverallScore(val){
+  const n = parseFloat(String(val || '90.0').replace('%',''));
+  return isNaN(n) ? String(val).replace('%','') : n.toFixed(1);
+}
+
+function loadDB(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEY);
+    if(s){
+      const parsed = JSON.parse(s);
+      const def = defaultData();
+      Object.keys(parsed.modules).forEach(mk=>{
+        if(!parsed.modules[mk].routes) parsed.modules[mk].routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES[mk]));
+        if(!parsed.modules[mk].calcRule) parsed.modules[mk].calcRule = JSON.parse(JSON.stringify(DEFAULT_CALC_RULES[mk]));
+      });
+      parsed.vehicles.forEach((v, idx)=>{
+        if(!v.routes) v.routes = { driving:'RT-DRV-01', parking:'RT-PRK-01', active_safety:'RT-SAF-01' };
+        if(!v.modIssues) v.modIssues = { driving:{} };
+        if(!v.modMetrics) v.modMetrics = { parking:{}, active_safety:{} };
+        if(!v.asSceneTests) v.asSceneTests = {};
+        if(!v.asFalseIssues) v.asFalseIssues = {};
+        const dv = def.vehicles[idx] || def.vehicles[0];
+        if(!v.vehInfo) v.vehInfo = JSON.parse(JSON.stringify(dv.vehInfo));
+        if(!v.vehInfo.domainSw) v.vehInfo.domainSw = dv.vehInfo.domainSw;
+        if(!v.vehInfo.iviSw)    v.vehInfo.iviSw    = dv.vehInfo.iviSw;
+        v.overallRate = formatOverallScore(v.overallRate);
+      });
+      return parsed;
+    }
+  }catch(e){}
+  return defaultData();
+}
+function saveDB(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
+function resetAllData(){
+  if(!confirm('确定重置全部数据（分值、问题清单、分值计算规则、测试路线、车辆信息、图片）为默认状态吗？')) return;
+  localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('ia_docs');
+  Object.keys(localStorage).filter(k=>k.startsWith('ia_img_')).forEach(k=>localStorage.removeItem(k));
+  DB = defaultData(); showToast('✓ 已重置为默认数据');
+  setTimeout(()=>location.reload(), 600);
+}
+DB = loadDB();
+
+/* ================= 夜间模式切换 ================= */
+function applyTheme(){
+  if(isDarkMode){
+    document.body.classList.add('dark-mode');
+    document.getElementById('themeBtn').innerHTML = '☀️ 日间模式';
+  } else {
+    document.body.classList.remove('dark-mode');
+    document.getElementById('themeBtn').innerHTML = '🌙 夜间模式';
+  }
+}
+function toggleDarkMode(){
+  isDarkMode = !isDarkMode;
+  localStorage.setItem('ia_dark_mode', isDarkMode ? '1' : '0');
+  applyTheme();
+  rerenderView();
+}
+applyTheme();
+
+/* ================= 辅助访问器与路线查询 ================= */
+function curGroups(){ return DB.modules[curModule].groups; }
+function allDims(){ return curGroups().flatMap(g=>g.dims); }
+function findDim(key){ return allDims().find(d=>d.key===key); }
+function modMeta(mk){ return MODULES_META.find(m=>m.key===(mk||curModule)); }
+
+function getModuleRoutes(mk){
+  mk = mk || curModule;
+  if(!DB.modules[mk].routes) DB.modules[mk].routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES[mk]));
+  return DB.modules[mk].routes;
+}
+function getVehicleRouteObj(v, mk){
+  mk = mk || curModule;
+  if(!v.routes) v.routes = { driving:'RT-DRV-01', parking:'RT-PRK-01', active_safety:'RT-SAF-01' };
+  const code = v.routes[mk] || getModuleRoutes(mk)[0].code;
+  const routes = getModuleRoutes(mk);
+  return routes.find(r=>r.code===code) || routes[0] || { code:'RT-01', name:'标准测试路线' };
+}
+
+/* ================= 分值计算公式实现 ================= */
+function getCalcRule(mk){
+  mk = mk || curModule;
+  if(!DB.modules[mk].calcRule) DB.modules[mk].calcRule = JSON.parse(JSON.stringify(DEFAULT_CALC_RULES[mk]));
+  return DB.modules[mk].calcRule;
+}
+
+function calcChildScoreFromIssues(v, mk, dimKey, childId){
+  const rule = getCalcRule(mk);
+  const issues = getIssueList(v, childId, mk);
+  let deduction = 0;
+  issues.forEach(it=>{
+    if(it.tk === '安全接管') deduction += Number(rule.safePenalty !== undefined ? rule.safePenalty : 10);
+    else if(it.tk === '违规接管') deduction += Number(rule.violPenalty !== undefined ? rule.violPenalty : 8);
+    else if(it.tk === '领航接管') deduction += Number(rule.navPenalty !== undefined ? rule.navPenalty : 5);
+    else if(it.tk === '效率接管') deduction += Number(rule.effPenalty !== undefined ? rule.effPenalty : 5);
+    else if(it.cat || it.desc) deduction += Number(rule.generalPenalty !== undefined ? rule.generalPenalty : 3);
+  });
+  return Math.max(0, Math.round((Number(rule.baseScore || 100) - deduction) * 10) / 10);
+}
+
+function recalcHierarchyForVehicle(v, mk, fromLevel, targetDimKey){
+  mk = mk || curModule;
+  const dims = DB.modules[mk].groups[0].dims;
+
+  if(mk === 'driving' && fromLevel === 'all_issues'){
+    dims.forEach(d=>{
+      d.children.forEach((ch, ci)=>{
+        v.modChildren.driving[d.key][ci] = calcChildScoreFromIssues(v, 'driving', d.key, ch.id);
+      });
+    });
+  }
+
+  if(fromLevel === 'child' || fromLevel === 'issue' || fromLevel === 'all_issues'){
+    dims.forEach(d=>{
+      if(targetDimKey && d.key !== targetDimKey) return;
+      const chScores = v.modChildren[mk][d.key] || [];
+      let wSum = 0, valSum = 0;
+      d.children.forEach((ch, idx)=>{
+        const w = Number(ch.weight) || 1;
+        const s = Number(chScores[idx] !== undefined ? chScores[idx] : 85);
+        wSum += w;
+        valSum += s * w;
+      });
+      if(wSum > 0){
+        v.modScores[mk].dims[d.key] = Math.round((valSum / wSum) * 10) / 10;
+      }
+    });
+  }
+
+  let dimWSum = 0, dimValSum = 0;
+  dims.forEach(d=>{
+    const w = Number(d.weight) || 1;
+    const s = Number(v.modScores[mk].dims[d.key] || 0);
+    dimWSum += w;
+    dimValSum += s * w;
+  });
+  const modTotal = dimWSum > 0 ? Math.round((dimValSum / dimWSum) * 100) / 100 : 85;
+  v.modScores[mk].total = modTotal;
+
+  const mMeta = modMeta(mk);
+  v[mMeta.rateField] = modTotal.toFixed(2) + '%';
+
+  // 整车综合得分 = 行车智驾得分×40% + 泊车智驾得分×30% + 主动安全得分×30%
+  const drvScore = parseFloat(String(v.drivingRate||'90').replace('%','')) || v.modScores.driving.total;
+  const prkScore = parseFloat(String(v.parkingRate||'85').replace('%','')) || v.modScores.parking.total;
+  const safScore = parseFloat(String(v.activeSafetyRate||'90').replace('%','')) || v.modScores.active_safety.total;
+  v.overallRate = (drvScore * 0.40 + prkScore * 0.30 + safScore * 0.30).toFixed(1);
+}
+
+function recalcAllVehiclesByFormula(mk){
+  mk = mk || curModule;
+  DB.vehicles.forEach(v=>{
+    recalcHierarchyForVehicle(v, mk, mk==='driving' ? 'all_issues' : 'child');
+  });
+  saveDB();
+  showToast('✓ 已依据「分值计算」权重与公式完成全车型各级指标重算');
+  rerenderView();
+}
+
+/* =====================================================================
+   核心需求1：排序逻辑清晰可控（支持按当前三大功能模块得分排序 或 按综合得分排序）
+   ===================================================================== */
+function getVehicleSortScore(v, mk, mode){
+  const sortType = mode || homeSortMode;
+  if(sortType === 'overall'){
+    const ov = parseFloat(String(v.overallRate || '0').replace('%',''));
+    if(!isNaN(ov)) return ov;
+  }
+  const m = modMeta(mk || curModule);
+  const rateStr = v[m.rateField] || v.overallRate || '0';
+  const parsed = parseFloat(String(rateStr).replace('%',''));
+  if(!isNaN(parsed)) return parsed;
+  const ms = v.modScores && v.modScores[m.key];
+  return ms ? Number(ms.total)||0 : 0;
+}
+function sortedVehicles(mk, mode){
+  return DB.vehicles.slice().sort((a,b)=>{
+    const sa = getVehicleSortScore(a, mk, mode);
+    const sb = getVehicleSortScore(b, mk, mode);
+    if(Math.abs(sb - sa) > 1e-6) return sb - sa;
+    // 同分时按综合得分二次比较，再按固定tieBreaker
+    const oa = parseFloat(String(a.overallRate||'0')) || 0;
+    const ob = parseFloat(String(b.overallRate||'0')) || 0;
+    if(Math.abs(ob - oa) > 1e-6) return ob - oa;
+    return (b.tieBreaker || 0) - (a.tieBreaker || 0);
+  });
+}
+function getVehicleRank(v, mk){
+  const list = sortedVehicles(mk, 'module');
+  return list.findIndex(x=>x.key===v.key) + 1;
+}
+function rankSuffix(n){
+  if(n===1) return 'st';
+  if(n===2) return 'nd';
+  if(n===3) return 'rd';
+  return 'th';
+}
+
+function getDimScore(v, dimKey, mk){
+  mk = mk || curModule;
+  return (v.modScores[mk] && v.modScores[mk].dims[dimKey] !== undefined) ? v.modScores[mk].dims[dimKey] : 80;
+}
+function getModTotalScore(v, mk){
+  mk = mk || curModule;
+  if(v.modScores[mk] && v.modScores[mk].total !== undefined) return v.modScores[mk].total;
+  const dims = DB.modules[mk].groups[0].dims;
+  const avg = dims.reduce((a,d)=>a+Number(getDimScore(v,d.key,mk)),0) / (dims.length||1);
+  return Math.round(avg*100)/100;
+}
+function adaptiveMax(values){ return Math.max(100, Math.ceil((Math.max(...values, 100)+.001)/10)*10); }
+
+/* 获取行车模块某二级子项专属问题清单 */
+function getIssueList(v, childId, mk){
+  mk = mk || curModule;
+  if(!v.modIssues) v.modIssues = {};
+  if(!v.modIssues[mk]) v.modIssues[mk] = {};
+  if(!v.modIssues[mk][childId] || !Array.isArray(v.modIssues[mk][childId])){
+    v.modIssues[mk][childId] = JSON.parse(JSON.stringify(DRIVING_CHILD_ISSUES_MAP[childId] || []));
+  }
+  return v.modIssues[mk][childId];
+}
+
+/* 获取主动安全图一（静态/动态场景测试）列表 */
+function getASSceneTestList(v, childId, childName){
+  if(!v.asSceneTests) v.asSceneTests = {};
+  if(!v.asSceneTests[childId] || !Array.isArray(v.asSceneTests[childId])){
+    v.asSceneTests[childId] = defaultASSceneTests(childName);
+  }
+  return v.asSceneTests[childId];
+}
+
+/* 获取主动安全图二（误作用抑制能力）列表 */
+function getASFalseIssueList(v, childId, childName){
+  if(!v.asFalseIssues) v.asFalseIssues = {};
+  if(!v.asFalseIssues[childId] || !Array.isArray(v.asFalseIssues[childId])){
+    v.asFalseIssues[childId] = defaultASFalseIssues(childName);
+  }
+  return v.asFalseIssues[childId];
+}
+
+/* 获取某车型在行车模块下的全量问题 */
+function getAllVehicleDrivingIssues(v){
+  const dims = DB.modules.driving.groups[0].dims;
+  const all = [];
+  dims.forEach(d=>{
+    d.children.forEach(ch=>{
+      const arr = getIssueList(v, ch.id, 'driving');
+      arr.forEach(it=>{
+        if(it.cat || it.tk || it.desc){
+          all.push(Object.assign({}, it, { _dimName: d.name, _childName: ch.name }));
+        }
+      });
+    });
+  });
+  return all;
+}
+
+/* 泊车/主动安全常规细项访问器 */
+function metricList(v, dim, child, mk){
+  mk = mk || curModule;
+  if(!v.modMetrics) v.modMetrics = {};
+  if(!v.modMetrics[mk]) v.modMetrics[mk] = {};
+  let arr = v.modMetrics[mk][child.id];
+  if(!arr || !Array.isArray(arr) || !arr.length){
+    const ci = dim.children.indexOf(child);
+    const cs = (v.modChildren[mk][dim.key] && v.modChildren[mk][dim.key][ci]) || 88;
+    arr = [
+      [`${child.name}-标准工况测试1`, Math.round((cs * 0.5)*10)/10],
+      [`${child.name}-极限工况测试2`, Math.round((cs * 0.5)*10)/10]
+    ];
+    v.modMetrics[mk][child.id] = arr;
+  }
+  return arr;
+}
+
+/* ================= 鼠标长按悬停 (500ms) 弹出详情说明浮窗 & 测试问题清单浮窗 ================= */
+let hoverTimer = null;
+let popHideTimer = null;
+const popoverEl = document.getElementById('docPopover');
+
+function loadDocs(){ try{ return JSON.parse(localStorage.getItem('ia_docs')||'{}'); }catch(e){ return {}; } }
+function getDoc(key, def){ const d = loadDocs(); return (key in d) ? d[key] : def; }
+function saveDoc(key, text){
+  const d = loadDocs(); d[key] = text;
+  localStorage.setItem('ia_docs', JSON.stringify(d)); showToast('✓ 说明文档已保存');
+}
+
+function showDocPopover(docKey, defaultTitle, defaultDesc, tagText, clientX, clientY){
+  clearTimeout(popHideTimer);
+  popoverEl.classList.remove('wide-issue-pop');
+  const titleKey = 'title:' + docKey;
+  const titleTxt = getDoc(titleKey, defaultTitle);
+  const bodyTxt = getDoc(docKey, defaultDesc);
+
+  popoverEl.innerHTML = `
+    <div class="pop-tag">${tagText || '指标说明'}</div>
+    <h4>${isAdmin ? `<span contenteditable="true" onblur="saveDoc('${titleKey}', this.innerText)">${titleTxt}</span>` : titleTxt}</h4>
+    <p>${isAdmin ? `<span contenteditable="true" style="display:block;" onblur="saveDoc('${docKey}', this.innerText)">${bodyTxt}</span>` : bodyTxt}</p>
+    <div class="pop-foot">${isAdmin ? '✏️ 管理员可直接点击上方文字编辑说明' : '鼠标移开自动关闭'}</div>
+  `;
+  const w = 360, h = 210;
+  let left = clientX + 16, top = clientY + 16;
+  if(left + w > window.innerWidth - 16) left = clientX - w - 12;
+  if(top + h > window.innerHeight - 16) top = Math.max(16, window.innerHeight - h - 16);
+  popoverEl.style.left = Math.max(12, left) + 'px';
+  popoverEl.style.top = Math.max(12, top) + 'px';
+  popoverEl.classList.add('show');
+}
+
+function showIssueTablePopover(titleText, matchedIssues, clientX, clientY){
+  clearTimeout(popHideTimer);
+  popoverEl.classList.add('wide-issue-pop');
+
+  popoverEl.innerHTML = `
+    <div class="issue-banner" style="font-size:18px;padding:10px 16px;">
+      ${titleText} · 测试问题清单（共 ${matchedIssues.length} 项）
+    </div>
+    <div style="max-height:320px;overflow-y:auto;">
+      <table class="issue-table" style="font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="width:50px;font-size:13px;padding:8px 6px;">序号</th>
+            <th style="width:74px;font-size:13px;padding:8px 6px;">功能</th>
+            <th style="width:155px;font-size:13px;padding:8px 6px;">时间戳</th>
+            <th style="font-size:13px;padding:8px 6px;">问题描述</th>
+            <th style="width:120px;font-size:13px;padding:8px 6px;">问题类别</th>
+            <th style="width:120px;font-size:13px;padding:8px 6px;">接管类别</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${matchedIssues.map((it, i)=>{
+            const catCls = getCategoryPillClass(it.cat, i);
+            const tkCls  = getTakeoverPillClass(it.tk);
+            return `
+              <tr class="data-row">
+                <td class="col-idx">${i+1}</td>
+                <td class="col-fn">${it.fn||''}</td>
+                <td class="col-ts">${it.ts||''}</td>
+                <td class="col-desc">${it.desc||''}</td>
+                <td style="text-align:center;">${it.cat ? `<span class="issue-pill-readonly ${catCls}" style="min-width:76px;padding:2px 10px;font-size:12px;">${it.cat}</span>` : ''}</td>
+                <td style="text-align:center;">${it.tk ? `<span class="issue-pill-readonly ${tkCls}" style="min-width:76px;padding:2px 10px;font-size:12px;">${it.tk}</span>` : ''}</td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const w = Math.min(820, window.innerWidth - 24), h = Math.min(370, 95 + matchedIssues.length * 42);
+  let left = clientX + 16, top = clientY + 16;
+  if(left + w > window.innerWidth - 12) left = Math.max(12, window.innerWidth - w - 12);
+  if(top + h > window.innerHeight - 12) top = Math.max(60, clientY - h - 12);
+  popoverEl.style.left = left + 'px';
+  popoverEl.style.top = top + 'px';
+  popoverEl.classList.add('show');
+}
+
+function hideDocPopover(){
+  popHideTimer = setTimeout(()=>{ popoverEl.classList.remove('show'); }, 220);
+}
+popoverEl.addEventListener('mouseenter', ()=> clearTimeout(popHideTimer));
+popoverEl.addEventListener('mouseleave', ()=> hideDocPopover());
+
+document.addEventListener('mouseover', e=>{
+  const target = e.target.closest('[data-doc-key]');
+  if(!target) return;
+  clearTimeout(hoverTimer);
+  const cx = e.clientX, cy = e.clientY;
+  hoverTimer = setTimeout(()=>{
+    showDocPopover(
+      target.dataset.docKey,
+      target.dataset.docTitle || '',
+      target.dataset.docDesc || '',
+      target.dataset.docTag || '详细说明',
+      cx, cy
+    );
+  }, 500);
+});
+document.addEventListener('mouseout', e=>{
+  if(e.target.closest('[data-doc-key]')){
+    clearTimeout(hoverTimer);
+    hideDocPopover();
+  }
+});
+
+/* ================= 登录 / 权限 ================= */
+const ADMIN_USER = 'aeped', ADMIN_PASS = 'aeped123';
+let isAdmin = false, userName = '';
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS){ isAdmin = true; userName = u; enterApp(); }
+  else document.getElementById('loginErr').textContent = '账户或密码错误，请重试';
+}
+function doGuest(){ isAdmin = false; userName = '访客'; enterApp(); }
+function enterApp(){
+  localStorage.setItem('ia_session', isAdmin ? 'admin' : 'guest');
+  document.getElementById('loginMask').style.display = 'none';
+  document.getElementById('userName').textContent = userName;
+  const role = document.getElementById('userRole');
+  role.textContent = isAdmin ? '管理员 · 可编辑' : '访客 · 只读';
+  role.className = 'role ' + (isAdmin ? 'role-admin' : 'role-guest');
+  document.getElementById('resetDataBtn').style.display = isAdmin ? 'inline-block' : 'none';
+  renderModuleTabs();
+  renderHome();
+}
+function doLogout(){ localStorage.removeItem('ia_session'); location.reload(); }
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+
+/* =====================================================================
+   核心需求4：三大测试功能下拉菜单增加复选框，根据鼠标位置右侧弹出对应内容
+   - 测试结果 -> 右侧弹出所有车型，点击进入对应车型页面
+   - 规程介绍 / 分值计算 / 测试路线 -> 右侧均弹出行车、泊车、主动安全，点击进入对应功能的对应内容
+   ===================================================================== */
+const SUB_PAGE_LABELS = {
+  results: '测试结果',
+  intro:   '规程介绍',
+  calc:    '分值计算',
+  routes:  '测试路线'
+};
+
+function renderModuleTabs(){
+  const wrap = document.getElementById('moduleTabs');
+  wrap.innerHTML = MODULES_META.map(m=>{
+    const dimCount = DB.modules[m.key].groups[0].dims.length;
+    const isActMod = (curModule === m.key);
+    const subTag = (isActMod && curSubPage !== 'results')
+      ? `<span class="sub-page-pill">${SUB_PAGE_LABELS[curSubPage]}</span>` : '';
+    const vList = sortedVehicles(m.key, 'module');
+
+    const buildModFlyout = (targetSubPage, titleTxt) => `
+      <div class="mod-dd-flyout">
+        <div class="flyout-header">${titleTxt} · 选择功能模块</div>
+        ${MODULES_META.map(subM=>`
+          <div class="flyout-option" onclick="event.stopPropagation(); selectModuleMenu('${subM.key}', '${targetSubPage}')">
+            <span>${subM.icon} ${subM.name}</span>
+            <span>→</span>
+          </div>
+        `).join('')}
+      </div>`;
+
+    return `
+      <div class="mod-tab-wrap">
+        <div class="mod-tab ${isActMod?'active':''}" onclick="selectModuleMenu('${m.key}', 'results')">
+          <span>${m.icon} ${m.name}</span>
+          <span class="badge">${dimCount}项指标</span>
+          ${subTag}
+        </div>
+        <div class="mod-dropdown">
+          <!-- 1. 测试结果：右侧弹出所有车型 -->
+          <div class="mod-dd-item ${isActMod && curSubPage==='results'?'active':''}" onclick="event.stopPropagation(); selectModuleMenu('${m.key}', 'results')">
+            <div class="mod-dd-left">
+              <input type="checkbox" ${isActMod && curSubPage==='results'?'checked':''} readonly>
+              <span>测试结果</span>
+            </div>
+            <span class="mod-dd-arrow">▶</span>
+            <div class="mod-dd-flyout">
+              <div class="flyout-header">${m.short} · 选择评测车型</div>
+              ${vList.map((v, idx)=>`
+                <div class="flyout-option" onclick="event.stopPropagation(); curModule='${m.key}'; curSubPage='results'; enterSingle('${v.key}')">
+                  <span>${idx+1}. ${v.name}</span>
+                  <span class="f-score">${v[m.rateField]}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 2. 规程介绍：右侧弹出行车、泊车、主动安全 -->
+          <div class="mod-dd-item ${isActMod && curSubPage==='intro'?'active':''}" onclick="event.stopPropagation(); selectModuleMenu('${m.key}', 'intro')">
+            <div class="mod-dd-left">
+              <input type="checkbox" ${isActMod && curSubPage==='intro'?'checked':''} readonly>
+              <span>规程介绍</span>
+            </div>
+            <span class="mod-dd-arrow">▶</span>
+            ${buildModFlyout('intro', '规程介绍')}
+          </div>
+
+          <!-- 3. 分值计算：右侧弹出行车、泊车、主动安全 -->
+          <div class="mod-dd-item ${isActMod && curSubPage==='calc'?'active':''}" onclick="event.stopPropagation(); selectModuleMenu('${m.key}', 'calc')">
+            <div class="mod-dd-left">
+              <input type="checkbox" ${isActMod && curSubPage==='calc'?'checked':''} readonly>
+              <span>分值计算</span>
+            </div>
+            <span class="mod-dd-arrow">▶</span>
+            ${buildModFlyout('calc', '分值计算')}
+          </div>
+
+          <!-- 4. 测试路线：右侧弹出行车、泊车、主动安全 -->
+          <div class="mod-dd-item ${isActMod && curSubPage==='routes'?'active':''}" onclick="event.stopPropagation(); selectModuleMenu('${m.key}', 'routes')">
+            <div class="mod-dd-left">
+              <input type="checkbox" ${isActMod && curSubPage==='routes'?'checked':''} readonly>
+              <span>测试路线</span>
+            </div>
+            <span class="mod-dd-arrow">▶</span>
+            ${buildModFlyout('routes', '测试路线')}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function selectModuleMenu(mk, subPage){
+  curModule = mk;
+  curSubPage = subPage || 'results';
+  renderModuleTabs();
+  if(curSubPage === 'results'){
+    document.getElementById('moduleSubPageArea').style.display = 'none';
+    if(view === 'home' || view === 'subpage') renderHome();
+    else if(view === 's1' || view === 's2' || view === 's3') enterSingle(curVehicle.key);
+    else if(view === 'm1' || view === 'm2' || view === 'm3') enterCompare();
+  } else {
+    renderModuleSubPage(mk, curSubPage);
+  }
+}
+
+/* ================= 渲染下拉菜单子页面（规程介绍 / 分值计算 / 测试路线） ================= */
+function renderModuleSubPage(mk, subPage){
+  view = 'subpage';
+  const m = modMeta(mk);
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('homeArea').style.display = 'none';
+  document.getElementById('detailArea').style.display = 'none';
+  document.getElementById('subChartArea').style.display = 'none';
+  const box = document.getElementById('moduleSubPageArea');
+  box.style.display = 'block';
+  document.getElementById('breadcrumb').innerHTML = `首页 / ${m.name} / <b>${SUB_PAGE_LABELS[subPage]}</b>`;
+
+  if(subPage === 'intro'){
+    const dims = DB.modules[mk].groups[0].dims;
+    box.innerHTML = `
+      <div class="info-panel-card">
+        <div class="info-panel-head">
+          <h2>📘 ${m.icon} ${m.name} · 规程介绍与指标体系说明</h2>
+          <button class="upload-btn" onclick="selectModuleMenu('${mk}','results')">查看测试结果榜单 →</button>
+        </div>
+        <div class="calc-box">
+          <h3 style="margin-bottom:8px;color:#0e356d;">一、模块评测定位</h3>
+          <p style="line-height:1.85;font-size:14.5px;">${m.desc}</p>
+        </div>
+        <h3 style="margin:18px 0 12px;color:#0e356d;">二、一级指标与二级指标构成（共 ${dims.length} 大核心维度）</h3>
+        <table class="cmp-table" style="width:100%;">
+          <tr>
+            <th style="width:180px;">一级指标</th>
+            <th style="width:90px;">指标权重</th>
+            <th style="width:340px;">包含二级指标（权重）</th>
+            <th>评测规程说明</th>
+          </tr>
+          ${dims.map(d=>`
+            <tr>
+              <td>${d.name}</td>
+              <td><b>${d.weight}%</b></td>
+              <td style="text-align:left;line-height:1.75;">${d.children.map(c=>`<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 7px;background:rgba(14,53,109,.07);border-radius:4px;">${c.name} (${c.weight}%)</span>`).join('')}</td>
+              <td style="text-align:left;line-height:1.7;">${d.overview}</td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>`;
+  }
+  else if(subPage === 'calc'){
+    const rule = getCalcRule(mk);
+    const dims = DB.modules[mk].groups[0].dims;
+    box.innerHTML = `
+      <div class="info-panel-card">
+        <div class="info-panel-head">
+          <h2>🧮 ${m.icon} ${m.name} · 独立分值计算规则与权重配置</h2>
+          <div style="display:flex;gap:10px;">
+            <button class="upload-btn" style="background:#0e356d;color:#fff;border-color:#0e356d;" onclick="recalcAllVehiclesByFormula('${mk}')">⚡ 立即按此规则重算所有车型分值</button>
+            <button class="upload-btn" onclick="selectModuleMenu('${mk}','results')">返回测试结果 →</button>
+          </div>
+        </div>
+
+        <div class="calc-box">
+          <h3 style="margin-bottom:8px;color:#0e356d;">一、「${m.name}」各级指标分值计算公式（全局联动生效）</h3>
+          <div class="calc-formula" style="white-space:pre-line;" ${isAdmin?`contenteditable="true" onblur="saveFormulaDesc('${mk}', this.innerText)"`:''}>${rule.formulaDesc}</div>
+        </div>
+
+        ${mk === 'driving' ? `
+        <div class="calc-box">
+          <h3 style="margin-bottom:14px;color:#0e356d;">二、行车功能底层测试问题与「四大接管」单项扣分系数配置</h3>
+          <div class="score-row" style="justify-content:flex-start;">
+            <div class="score-item">
+              <div class="num">${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.baseScore}" onchange="updateCalcRule('${mk}','baseScore',this.value)">`:rule.baseScore}</div>
+              <div class="name">子项基础满分</div>
+            </div>
+            <div class="score-item">
+              <div class="num" style="color:#e74c3c;">-${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.safePenalty}" onchange="updateCalcRule('${mk}','safePenalty',this.value)">`:rule.safePenalty}</div>
+              <div class="name">安全接管扣分/次</div>
+            </div>
+            <div class="score-item">
+              <div class="num" style="color:#d97706;">-${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.violPenalty}" onchange="updateCalcRule('${mk}','violPenalty',this.value)">`:rule.violPenalty}</div>
+              <div class="name">违规接管扣分/次</div>
+            </div>
+            <div class="score-item">
+              <div class="num" style="color:#2b6cb0;">-${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.navPenalty}" onchange="updateCalcRule('${mk}','navPenalty',this.value)">`:rule.navPenalty}</div>
+              <div class="name">领航接管扣分/次</div>
+            </div>
+            <div class="score-item">
+              <div class="num" style="color:#8b5cf6;">-${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.effPenalty}" onchange="updateCalcRule('${mk}','effPenalty',this.value)">`:rule.effPenalty}</div>
+              <div class="name">效率接管扣分/次</div>
+            </div>
+            <div class="score-item">
+              <div class="num" style="color:#64748b;">-${isAdmin?`<input class="score-input" type="number" step="0.5" value="${rule.generalPenalty}" onchange="updateCalcRule('${mk}','generalPenalty',this.value)">`:rule.generalPenalty}</div>
+              <div class="name">一般问题扣分/次</div>
+            </div>
+          </div>
+        </div>` : `
+        <div class="calc-box">
+          <h3 style="margin-bottom:8px;color:#0e356d;">二、${m.name}独立记录与评分说明</h3>
+          <p style="font-size:14px;line-height:1.8;">行车、泊车、主动安全三大功能相对独立。当前模块（${m.name}）采用专属的二级/三级测试记录表与评分规则。</p>
+        </div>`}
+
+        <h3 style="margin:20px 0 12px;color:#0e356d;">三、一级维度与二级子项权重配置表</h3>
+        <table class="cmp-table" style="width:100%;">
+          <tr>
+            <th>一级指标名称</th>
+            <th>一级权重 (%)</th>
+            <th>下属二级子项及对应权重 (%)</th>
+          </tr>
+          ${dims.map(d=>`
+            <tr>
+              <td>${d.name}</td>
+              <td>${isAdmin?`<input class="score-input" type="number" value="${d.weight}" onchange="updateDimWeight('${mk}','${d.key}',this.value)">`:d.weight}%</td>
+              <td style="text-align:left;">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  ${d.children.map((c,ci)=>`
+                    <span style="background:rgba(14,53,109,.06);padding:4px 10px;border-radius:6px;">
+                      ${c.name}：<b>${isAdmin?`<input class="score-input" style="width:48px;" type="number" value="${c.weight}" onchange="updateChildWeight('${mk}','${d.key}',${ci},this.value)">`:c.weight}%</b>
+                    </span>
+                  `).join('')}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>`;
+  }
+  else if(subPage === 'routes'){
+    const routes = getModuleRoutes(mk);
+    const vList = sortedVehicles(mk, 'module');
+    box.innerHTML = `
+      <div class="info-panel-card">
+        <div class="info-panel-head">
+          <h2>🗺️ ${m.icon} ${m.name} · 预设标准测试路线库（含路线编号）</h2>
+          <div style="display:flex;gap:10px;">
+            ${isAdmin?`<button class="upload-btn" onclick="addRouteModal('${mk}')">➕ 新增预设测试路线</button>`:''}
+            <button class="upload-btn" onclick="selectModuleMenu('${mk}','results')">返回测试结果 →</button>
+          </div>
+        </div>
+        <div class="route-grid">
+          ${routes.map((rt, ri)=>{
+            const boundCars = vList.filter(v=>getVehicleRouteObj(v, mk).code === rt.code);
+            return `
+              <div class="route-card">
+                <div class="route-code-badge">路线编号：${isAdmin?`<span contenteditable="true" onblur="editRouteField('${mk}',${ri},'code',this.innerText)">${rt.code}</span>`:rt.code}</div>
+                <h3>${isAdmin?`<span contenteditable="true" onblur="editRouteField('${mk}',${ri},'name',this.innerText)">${rt.name}</span>`:rt.name}</h3>
+                <div class="route-meta">
+                  <div><b>📏 路线里程：</b>${isAdmin?`<span contenteditable="true" onblur="editRouteField('${mk}',${ri},'length',this.innerText)">${rt.length}</span>`:rt.length} &nbsp;|&nbsp; <b>🔥 场景难度：</b>${rt.difficulty||'★★★★★'}</div>
+                  <div><b>🛣️ 途经核心路段：</b>${isAdmin?`<span contenteditable="true" onblur="editRouteField('${mk}',${ri},'scenes',this.innerText)">${rt.scenes}</span>`:rt.scenes}</div>
+                  <div><b>📝 考核重点说明：</b>${isAdmin?`<span contenteditable="true" onblur="editRouteField('${mk}',${ri},'desc',this.innerText)">${rt.desc}</span>`:rt.desc}</div>
+                </div>
+                <div style="border-top:1px dashed #cbd5e1;padding-top:10px;font-size:13px;">
+                  <b>🚗 采用该编号路线评测的车型：</b>
+                  ${boundCars.length ? boundCars.map(c=>`<span class="route-badge-inline" style="margin:2px 4px;" onclick="curSubPage='results';enterSingle('${c.key}')">${c.name} (${c[m.rateField]})</span>`).join('') : '<span style="color:#94a3b8;">暂无绑定车型</span>'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+function saveFormulaDesc(mk, txt){
+  getCalcRule(mk).formulaDesc = txt.trim();
+  saveDB(); showToast('✓ 计算公式说明已保存');
+}
+function updateCalcRule(mk, field, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  getCalcRule(mk)[field] = val;
+  recalcAllVehiclesByFormula(mk);
+}
+function updateDimWeight(mk, dimKey, val){
+  val = Number(val); if(isNaN(val)||val<=0) return;
+  const d = DB.modules[mk].groups[0].dims.find(x=>x.key===dimKey);
+  if(d){ d.weight = val; recalcAllVehiclesByFormula(mk); }
+}
+function updateChildWeight(mk, dimKey, ci, val){
+  val = Number(val); if(isNaN(val)||val<=0) return;
+  const d = DB.modules[mk].groups[0].dims.find(x=>x.key===dimKey);
+  if(d && d.children[ci]){ d.children[ci].weight = val; recalcAllVehiclesByFormula(mk); }
+}
+function editRouteField(mk, idx, field, val){
+  const r = getModuleRoutes(mk)[idx];
+  if(r && val.trim()){ r[field] = val.trim(); saveDB(); showToast('✓ 测试路线信息已保存'); }
+}
+function addRouteModal(mk){
+  const routes = getModuleRoutes(mk);
+  const nextNum = String(routes.length + 1).padStart(2,'0');
+  const prefix = mk==='driving'?'RT-DRV-':(mk==='parking'?'RT-PRK-':'RT-SAF-');
+  modalForm(`➕ 新增「${modMeta(mk).name}」预设测试路线`, [
+    {label:'路线编号', value: prefix + nextNum},
+    {label:'路线名称', ph:'如：高架+主城区晚高峰综合测试路线'},
+    {label:'路线总里程', value:'55.0 km'},
+    {label:'途经核心路段', value:'延安高架、南北高架、五角场环岛'},
+    {label:'考核重点描述', value:'重点考核复杂车流博弈与连续匝道变道能力'}
+  ], vals=>{
+    routes.push({ code:vals[0], name:vals[1], length:vals[2], scenes:vals[3], difficulty:'★★★★★', desc:vals[4] });
+    saveDB(); showToast('✓ 新预设路线已添加'); renderModuleSubPage(mk, 'routes');
+  });
+}
+function changeVehicleRoute(vKey, mk, newRouteCode){
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  if(!v) return;
+  if(!v.routes) v.routes = {};
+  v.routes[mk] = newRouteCode;
+  saveDB(); showToast(`✓ ${v.name} 的测试路线已更新为 ${newRouteCode}`);
+  rerenderView();
+}
+
+/* ================= 通用弹窗 ================= */
+function modalForm(title, fields, onSubmit){
+  const mask = document.getElementById('modalMask'), body = document.getElementById('modalBody');
+  body.innerHTML = `<h3>${title}</h3>
+    ${fields.map((f,i)=>`<div class="frow"><label>${f.label}</label>
+      ${f.options
+        ? `<select id="mf_${i}">${f.options.map(op=>`<option value="${op}" ${op===f.value?'selected':''}>${op||'（空）'}</option>`).join('')}</select>`
+        : `<input id="mf_${i}" type="${f.type||'text'}" step="any" value="${f.value!==undefined?f.value:''}" placeholder="${f.ph||''}">`
+      }</div>`).join('')}
+    <div class="err" id="mfErr"></div>
+    <div class="mbtns"><button class="m-cancel" onclick="closeModal()">取消</button>
+    <button class="m-ok" onclick="submitModal()">确定</button></div>`;
+  mask.style.display = 'flex';
+  window._modalSubmit = ()=>{
+    const vals = fields.map((f,i)=>{
+      const el = document.getElementById('mf_'+i);
+      return f.type==='number' ? Number(el.value) : el.value.trim();
+    });
+    if(fields.some((f,i)=> !f.optional && (f.type==='number' ? (isNaN(vals[i])||vals[i]<0) : !vals[i]))){
+      document.getElementById('mfErr').textContent = '请完整填写所有必填字段'; return;
+    }
+    closeModal(); onSubmit(vals);
+  };
+  setTimeout(()=>{ const el = document.getElementById('mf_0'); if(el) el.focus(); }, 50);
+}
+function closeModal(){ document.getElementById('modalMask').style.display = 'none'; }
+function submitModal(){ window._modalSubmit && window._modalSubmit(); }
+document.getElementById('modalMask').addEventListener('click', e=>{ if(e.target.id==='modalMask') closeModal(); });
+
+/* ================= 编辑：分值与车型参数 ================= */
+function editCarField(vKey, field, el){
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const t = el.innerText.trim();
+  if(v && t){
+    v[field] = field === 'overallRate' ? formatOverallScore(t) : t;
+    if(['drivingRate','parkingRate','activeSafetyRate'].includes(field)){
+      const drvScore = parseFloat(String(v.drivingRate||'90').replace('%','')) || v.modScores.driving.total;
+      const prkScore = parseFloat(String(v.parkingRate||'85').replace('%','')) || v.modScores.parking.total;
+      const safScore = parseFloat(String(v.activeSafetyRate||'90').replace('%','')) || v.modScores.active_safety.total;
+      v.overallRate = (drvScore * 0.40 + prkScore * 0.30 + safScore * 0.30).toFixed(1);
+    }
+    saveDB(); renderModuleTabs(); showToast('✓ 分值已保存并重新排序');
+    if(view==='home') renderHome();
+  }
+}
+function editNestedInfo(vKey, groupKey, fieldKey, el){
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const t = el.innerText.trim();
+  if(v && v[groupKey]){
+    v[groupKey][fieldKey] = t;
+    saveDB(); showToast('✓ 车辆信息已保存');
+  }
+}
+function editModTotal(vKey, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  v.modScores[curModule].total = val;
+  v[modMeta(curModule).rateField] = val.toFixed(2) + '%';
+  const drvScore = parseFloat(String(v.drivingRate||'90').replace('%','')) || v.modScores.driving.total;
+  const prkScore = parseFloat(String(v.parkingRate||'85').replace('%','')) || v.modScores.parking.total;
+  const safScore = parseFloat(String(v.activeSafetyRate||'90').replace('%','')) || v.modScores.active_safety.total;
+  v.overallRate = (drvScore * 0.40 + prkScore * 0.30 + safScore * 0.30).toFixed(1);
+  saveDB(); renderModuleTabs(); showToast('✓ 模块总分与整车综合得分已保存'); rerenderView();
+}
+function editDimScore(vKey, dimKey, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  v.modScores[curModule].dims[dimKey] = val;
+  recalcHierarchyForVehicle(v, curModule, 'dim');
+  saveDB(); renderModuleTabs(); showToast('✓ 一级维度分值已更新，模块总分与综合得分已按公式重算'); rerenderView();
+}
+function editChildScore(vKey, dimKey, idx, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  v.modChildren[curModule][dimKey][idx] = val;
+  recalcHierarchyForVehicle(v, curModule, 'child', dimKey);
+  saveDB(); renderModuleTabs(); showToast('✓ 子项分值已保存，上级维度与总分已按权重公式联动重算'); rerenderView();
+}
+function editMetricScore(vKey, dimKey, childId, i, val){
+  val = Number(val); if(isNaN(val)||val<0) return;
+  const dim = findDim(dimKey);
+  const childIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[childIdx];
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const arr = metricList(v, dim, child, curModule);
+  arr[i][1] = val;
+  v.modChildren[curModule][dimKey][childIdx] = Math.round(arr.reduce((a,b)=>a+Number(b[1]),0)*10)/10;
+  recalcHierarchyForVehicle(v, curModule, 'child', dimKey);
+  saveDB(); renderModuleTabs(); showToast('✓ 细项得分已保存并向上同步重算'); rerenderView();
+}
+function editMetricName(vKey, dimKey, childId, i, el){
+  const dim = findDim(dimKey);
+  const child = dim.children.find(c=>c.id===childId);
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const arr = metricList(v, dim, child, curModule);
+  const t = el.innerText.trim();
+  if(t && t!==arr[i][0]){ arr[i][0] = t; saveDB(); showToast('✓ 细项名称已保存'); rerenderView(); }
+  else el.innerText = arr[i][0];
+}
+function addMetric(vKey, dimKey, childId){
+  const dim = findDim(dimKey);
+  const childIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[childIdx];
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const arr = metricList(v, dim, child, curModule);
+  modalForm(`➕ 为「${v.name}」在 ${child.name} 下新增评测细项`, [
+    {label:'细项名称', value:`${child.name}-细项${arr.length+1}`},
+    {label:'实测得分', type:'number', value:15}
+  ], vals=>{
+    arr.push([vals[0], vals[1]]);
+    v.modChildren[curModule][dimKey][childIdx] = Math.round(arr.reduce((a,b)=>a+Number(b[1]),0)*10)/10;
+    recalcHierarchyForVehicle(v, curModule, 'child', dimKey);
+    saveDB(); renderModuleTabs(); showToast('✓ 新细项已添加并重算上级分值'); rerenderView();
+  });
+}
+
+function scoreCell(vKey, val, onchange){
+  return isAdmin ? `<input class="score-input" type="number" step="any" min="0" value="${val}" onclick="event.stopPropagation()" onchange="${onchange}">` : val;
+}
+function nameSpan(text, onblurFn){
+  return isAdmin
+    ? `<span contenteditable="true" onclick="event.stopPropagation()"
+        onmousedown="event.stopPropagation()" onblur="${onblurFn}">${text}</span>`
+    : text;
+}
+function editDimName(key, el){
+  const t = el.innerText.trim();
+  const dim = findDim(key);
+  if(t && t!==dim.name){ dim.name = t; saveDB(); showToast('✓ 维度名称已保存'); rerenderView(); }
+  else el.innerText = dim.name;
+}
+function editChildName(dimKey, childId, el){
+  const dim = findDim(dimKey);
+  const child = dim.children.find(c=>c.id===childId);
+  const t = el.innerText.trim();
+  if(t && t!==child.name){ child.name = t; saveDB(); showToast('✓ 子项名称已保存'); rerenderView(); }
+  else el.innerText = child.name;
+}
+
+/* ================= 新增车型 / 维度 / 子项 ================= */
+function addNewVehicleModal(){
+  const drvRoutes = getModuleRoutes('driving').map(r=>r.code);
+  modalForm('➕ 新增评测车型', [
+    {label:'车型名称', ph:'如：小米 SU7'},
+    {label:'销售型号', value:'Max 智驾版'},
+    {label:'生产企业', value:'小米汽车科技有限公司'},
+    {label:'对应测试路线编号', value:drvRoutes[0], options:drvRoutes},
+    {label:'综合得分', value:'91.5'},
+    {label:'行车智驾得分率', value:'93.20%'},
+    {label:'泊车智驾得分率', value:'89.50%'},
+    {label:'主动安全得分率', value:'92.80%'}
+  ], vals=>{
+    const [name, salesModel, manufacturer, routeCode, overallRate, drivingRate, parkingRate, activeSafetyRate] = vals;
+    const nv = {
+      key:'v'+Date.now(), name, color:'#2b6cb0', tieBreaker: Math.random(),
+      salesModel, manufacturer, year:'2026', protocolVersion:'2024年版', sysVersion:'1.5.0',
+      vehInfo:{
+        manufacturer, model:name+' '+salesModel, type:'运动轿车', power:'BEV',
+        sensors:'11V1L3R（7V1L+4V）', vin:'LBM7000BEVSH99201', dimensions:'4997*1963*1440', wheelbase:'3000',
+        track:'1690/1700', clearance:'135', angles:'14°/16°', tire:'245/40 R20',
+        domainSw:'Dual-Orin 3.0.1 / Pilot v3.5.0-xm-b1',
+        iviSw:'HyperOS 1.4.0 (Car Edition)'
+      },
+      stars:5, maxStars:5, overallRate: formatOverallScore(overallRate), drivingRate, parkingRate, activeSafetyRate,
+      routes:{ driving:routeCode, parking:'RT-PRK-01', active_safety:'RT-SAF-01' },
+      modScores:{}, modChildren:{}, modMetrics:{}, modIssues:{ driving:{} }, asSceneTests:{}, asFalseIssues:{}
+    };
+    Object.keys(DB.modules).forEach(mk=>{
+      nv.modScores[mk] = { total:88.0, dims:{} };
+      nv.modChildren[mk] = {};
+      nv.modMetrics[mk] = {};
+      DB.modules[mk].groups[0].dims.forEach(d=>{
+        nv.modScores[mk].dims[d.key] = 88.0;
+        nv.modChildren[mk][d.key] = d.children.map(()=>88);
+        if(mk === 'driving'){
+          d.children.forEach(ch=>{
+            nv.modIssues.driving[ch.id] = JSON.parse(JSON.stringify(DRIVING_CHILD_ISSUES_MAP[ch.id] || []));
+          });
+        }
+      });
+    });
+    recalcHierarchyForVehicle(nv, 'driving', 'all_issues');
+    DB.vehicles.push(nv);
+    saveDB(); renderModuleTabs(); showToast(`✓ 车型「${name}」已添加`); renderHome();
+  });
+}
+
+function addDim(){
+  const g = curGroups()[0], vs = DB.vehicles;
+  modalForm(`➕ 在「${modMeta().name}」下新增一级指标`, [
+    {label:'指标名称', ph:'如：高速领航能力'},
+    {label:'指标权重(%)', type:'number', value:15},
+    ...vs.map(v=>({label:`${v.name} 得分`, type:'number', value:85}))
+  ], vals=>{
+    const [name, weight, ...scores] = vals;
+    const key = 'd'+Date.now();
+    const childId = curModule+'_'+key+'_0';
+    g.dims.push({ key, name, weight:Number(weight)||15, color:'#e67e22', overview:'待补充指标详细说明', children:[
+      { id: childId, name: name+'-子项1', weight:100, score:50, overview:'待补充子项说明' }
+    ] });
+    vs.forEach((v,i)=>{
+      v.modScores[curModule].dims[key] = scores[i];
+      v.modChildren[curModule][key] = [scores[i]];
+      if(curModule === 'driving'){
+        if(!v.modIssues.driving) v.modIssues.driving = {};
+        v.modIssues.driving[childId] = [];
+      }
+      recalcHierarchyForVehicle(v, curModule, 'dim');
+    });
+    saveDB(); renderModuleTabs(); showToast('✓ 新一级指标已添加并完成权重重算'); rerenderView();
+  });
+}
+function addChild(dimKey){
+  const dim = findDim(dimKey), vs = DB.vehicles;
+  modalForm(`➕ 在「${dim.name}」下新增子项指标`, [
+    {label:'子项名称', ph:'如：无保护左转'},
+    {label:'子项权重(%)', type:'number', value:25},
+    ...vs.map(v=>({label:`${v.name} 得分`, type:'number', value:85}))
+  ], vals=>{
+    const [name, weight, ...scores] = vals;
+    const cid = curModule+'_'+dimKey+'_'+Date.now();
+    const child = { id: cid, name, weight:Number(weight)||25, score: 25, overview:'待补充子项详细评测说明' };
+    dim.children.push(child);
+    vs.forEach((v,i)=>{
+      v.modChildren[curModule][dimKey].push(scores[i]);
+      if(curModule === 'driving'){
+        if(!v.modIssues.driving) v.modIssues.driving = {};
+        v.modIssues.driving[cid] = [];
+      }
+      recalcHierarchyForVehicle(v, curModule, 'child', dimKey);
+    });
+    saveDB(); showToast('✓ 新子项已添加并同步重算上级分值'); rerenderView();
+  });
+}
+
+/* ================= 导入导出模板 ================= */
+function downloadTemplate(){
+  const v0 = DB.vehicles[0];
+  const tpl = {
+    name:'新车型名称（必填）', salesModel:'MAX 智驾版', manufacturer:'汽车制造有限公司',
+    year:'2026', protocolVersion:'2024年版', sysVersion:'4.5.0',
+    routes:{ driving:'RT-DRV-01', parking:'RT-PRK-01', active_safety:'RT-SAF-01' },
+    vehInfo: v0.vehInfo,
+    stars:5, maxStars:5, overallRate:'91.2',
+    drivingRate:'93.50%', parkingRate:'88.20%', activeSafetyRate:'92.10%',
+    modScores: v0.modScores
+  };
+  const blob = new Blob([JSON.stringify(tpl, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Hirain_aeped_车型导入模板.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast('✓ 模板已下载');
+}
+function importVehicle(fileInput){
+  const f = fileInput.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const obj = JSON.parse(e.target.result);
+      if(!obj.name) throw '缺少车型名称(name)';
+      const v0 = DB.vehicles[0];
+      const nv = Object.assign(JSON.parse(JSON.stringify(v0)), obj, {
+        key:'v'+Date.now(), tieBreaker: Math.random(),
+        overallRate: formatOverallScore(obj.overallRate || '90.0')
+      });
+      DB.vehicles.push(nv);
+      saveDB(); renderModuleTabs(); showToast(`✓ 车型「${nv.name}」导入成功`); renderHome();
+    }catch(err){ showToast('⚠ 导入失败：'+err); }
+  };
+  reader.readAsText(f, 'utf-8');
+  fileInput.value = '';
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  setTimeout(()=>t.style.opacity = 0, 1800);
+}
+
+/* ================= 车型图片与SVG ================= */
+function getCarImg(key){ return localStorage.getItem('ia_img_'+key); }
+function uploadCarImg(key, fileInput){
+  const f = fileInput.files[0]; if(!f) return;
+  if(!/^image\//.test(f.type)){ showToast('⚠ 请选择图片文件'); return; }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{ localStorage.setItem('ia_img_'+key, e.target.result); showToast('✓ 图片已上传并保存'); rerenderView(); }
+    catch(err){ showToast('⚠ 图片过大，请压缩后重试'); }
+  };
+  reader.readAsDataURL(f);
+}
+
+function brandLogoSVG(v){
+  if(v.name.includes('岚图')){
+    return `<svg viewBox="0 0 64 52">
+      <path d="M32 22 L17 6 L25 6 L32 16 L39 6 L47 6 Z" fill="#9ea4ad"/>
+      <path d="M32 22 L25 13 L32 29 L39 13 Z" fill="#7c828b"/>
+      <text x="32" y="38" text-anchor="middle" font-size="6.5" fill="#888" font-weight="bold">岚 图</text>
+      <text x="32" y="46" text-anchor="middle" font-size="5.5" fill="#999" letter-spacing="1">VOYAH</text>
+    </svg>`;
+  }
+  if(v.name.includes('奇瑞') || v.name.includes('智界')){
+    return `<svg viewBox="0 0 64 44">
+      <ellipse cx="32" cy="22" rx="22" ry="11" fill="none" stroke="#8892a0" stroke-width="2.5"/>
+      <path d="M21 27 L32 12 L43 27 M25 22 L39 22" fill="none" stroke="#8892a0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(v.name.includes('昊铂')){
+    return `<svg viewBox="0 0 60 48">
+      <path d="M30 5 L10 27 L20 27 L30 16 L40 27 L50 27 Z" fill="#ff4500"/>
+      <path d="M30 21 L22 31 L30 41 L38 31 Z" fill="#ff4500"/>
+    </svg>`;
+  }
+  if(v.name.includes('理想')){
+    return `<svg viewBox="0 0 60 44">
+      <rect x="10" y="10" width="40" height="24" rx="5" fill="none" stroke="#8892a0" stroke-width="2.2"/>
+      <text x="30" y="27" text-anchor="middle" font-size="13" font-weight="bold" fill="#8892a0">Li</text>
+    </svg>`;
+  }
+  if(v.name.includes('问界')){
+    return `<svg viewBox="0 0 64 44">
+      <text x="32" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#1e5bb8" letter-spacing="1">AITO</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 50 40"><circle cx="25" cy="20" r="14" fill="none" stroke="#888" stroke-width="2"/></svg>`;
+}
+
+function defaultCarIllustration(v){
+  if(v.name.includes('岚图')){
+    return `<svg viewBox="0 0 360 170">
+      <defs>
+        <linearGradient id="g_v1_${v.key}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#5c2840"/><stop offset="55%" stop-color="#381424"/><stop offset="100%" stop-color="#220a15"/>
+        </linearGradient>
+        <linearGradient id="win_v1_${v.key}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4c5c70"/><stop offset="100%" stop-color="#1c2430"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="180" cy="146" rx="140" ry="10" fill="rgba(0,0,0,0.18)"/>
+      <path d="M44 108 L46 82 Q48 72 64 70 L108 66 L136 42 Q144 37 160 36 L278 36 Q296 36 304 48 L320 74 Q326 84 324 110 L318 124 Q314 130 302 130 L48 128 Q42 126 44 108 Z" fill="url(#g_v1_${v.key})" stroke="#240c18" stroke-width="1"/>
+      <path d="M116 66 L142 43 Q148 40 160 40 L272 40 Q286 40 293 50 L306 68 Z" fill="url(#win_v1_${v.key})" stroke="#8fa0b5" stroke-width="1"/>
+      <rect x="46" y="80" width="26" height="28" rx="3" fill="#b8bec6" stroke="#998a94" stroke-width="1.2"/>
+      <path d="M72 78 L98 76 L94 84 L72 84 Z" fill="#e6f2ff"/>
+      <circle cx="102" cy="124" r="24" fill="#1e1e22"/><circle cx="102" cy="124" r="17" fill="#c8cdd4" stroke="#555" stroke-width="1.5"/><circle cx="102" cy="124" r="5" fill="#444"/>
+      <circle cx="276" cy="124" r="24" fill="#1e1e22"/><circle cx="276" cy="124" r="17" fill="#c8cdd4" stroke="#555" stroke-width="1.5"/><circle cx="276" cy="124" r="5" fill="#444"/>
+    </svg>`;
+  }
+  if(v.name.includes('奇瑞')){
+    return `<svg viewBox="0 0 360 170">
+      <defs>
+        <linearGradient id="g_v2_${v.key}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4e6b66"/><stop offset="55%" stop-color="#2f4742"/><stop offset="100%" stop-color="#1c2d2a"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="182" cy="148" rx="146" ry="11" fill="rgba(0,0,0,0.2)"/>
+      <path d="M36 108 L40 76 Q42 66 60 63 L112 58 L146 33 Q155 28 172 28 L286 29 Q304 30 314 44 L328 70 Q334 82 332 110 L324 126 Q318 132 304 132 L46 130 Q36 126 36 108 Z" fill="url(#g_v2_${v.key})"/>
+      <path d="M120 58 L148 36 L298 37 L314 62 Z" fill="#263538" stroke="#9eb0ae" stroke-width="1.2"/>
+      <rect x="40" y="74" width="38" height="32" rx="3" fill="#233632" stroke="#7d948f" stroke-width="1"/>
+      <circle cx="114" cy="126" r="26" fill="#1a1c1e"/><circle cx="114" cy="126" r="18" fill="#d0d6dc" stroke="#444" stroke-width="1.5"/>
+      <circle cx="284" cy="126" r="26" fill="#1a1c1e"/><circle cx="284" cy="126" r="18" fill="#d0d6dc" stroke="#444" stroke-width="1.5"/>
+    </svg>`;
+  }
+  if(v.name.includes('理想')){
+    return `<svg viewBox="0 0 360 170">
+      <defs>
+        <linearGradient id="g_li_${v.key}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#d6cbb5"/><stop offset="55%" stop-color="#b5a68c"/><stop offset="100%" stop-color="#877961"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="182" cy="148" rx="146" ry="11" fill="rgba(0,0,0,0.18)"/>
+      <path d="M38 108 L42 76 Q45 66 64 63 L114 58 L148 34 Q158 29 175 29 L286 30 Q304 31 314 45 L328 70 Q334 82 332 110 L324 126 Q318 132 304 132 L46 130 Q38 126 38 108 Z" fill="url(#g_li_${v.key})"/>
+      <path d="M122 58 L150 36 L296 37 L312 62 Z" fill="#1f2937"/>
+      <path d="M42 74 L98 73 L95 77 L42 78 Z" fill="#ffffff"/>
+      <rect x="42" y="88" width="44" height="22" rx="3" fill="#1f2937"/>
+      <circle cx="112" cy="126" r="25" fill="#1a1c1e"/><circle cx="112" cy="126" r="18" fill="#cbd5e1" stroke="#333" stroke-width="1.5"/>
+      <circle cx="282" cy="126" r="25" fill="#1a1c1e"/><circle cx="282" cy="126" r="18" fill="#cbd5e1" stroke="#333" stroke-width="1.5"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 360 170">
+    <defs>
+      <linearGradient id="g_v3_${v.key}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f5f7fa"/><stop offset="55%" stop-color="#dce2e8"/><stop offset="100%" stop-color="#a8b2bd"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="182" cy="146" rx="148" ry="10" fill="rgba(0,0,0,0.16)"/>
+    <path d="M32 112 Q34 86 58 78 L112 66 L156 42 Q176 34 210 35 L278 40 Q306 46 326 68 Q336 82 334 112 L324 124 Q316 128 300 128 L46 128 Q32 126 32 112 Z" fill="url(#g_v3_${v.key})" stroke="#b5bec8" stroke-width="1"/>
+    <path d="M122 65 L160 44 Q180 37 212 38 L286 44 L308 64 Z" fill="#1e2832" stroke="#6c7a89" stroke-width="1"/>
+    <rect x="156" y="34" width="12" height="5" rx="2" fill="#222"/>
+    <circle cx="116" cy="124" r="25" fill="#1c1e22"/><circle cx="116" cy="124" r="18" fill="#ced4da" stroke="#333" stroke-width="1.5"/>
+    <circle cx="284" cy="124" r="25" fill="#1c1e22"/><circle cx="284" cy="124" r="18" fill="#ced4da" stroke="#333" stroke-width="1.5"/>
+  </svg>`;
+}
+
+/* ================= 全局状态与图表实例 ================= */
+const charts = { A: echarts.init(document.getElementById('chartA')),
+                 B: echarts.init(document.getElementById('chartB')) };
+let singleRadarChart = null;
+let detailCatChart = null;
+let detailTkChart  = null;
+let view = 'home', curVehicle = null, cmpVehicles = [], checkedKeys = new Set(),
+    lastDimKey = null, lastChildId = null;
+
+/* =====================================================================
+   核心需求1：首页按当前选定的三大测试功能得分（或综合得分）严格从高到低排序
+   ===================================================================== */
+function changeHomeSortMode(mode){
+  homeSortMode = mode;
+  renderHome();
+}
+
+function renderHome(){
+  view = 'home';
+  curSubPage = 'results';
+  renderModuleTabs();
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('breadcrumb').innerHTML = `首页 · <b>${modMeta().name}</b> 评测榜单（测试结果）`;
+  document.getElementById('homeArea').style.display = 'block';
+  document.getElementById('detailArea').style.display = 'none';
+  document.getElementById('moduleSubPageArea').style.display = 'none';
+  document.getElementById('subChartArea').style.display = 'none';
+
+  const list = sortedVehicles(curModule, homeSortMode);
+
+  document.getElementById('homeArea').innerHTML = `
+    <div class="home-tools">
+      <div class="sort-hint">
+        <span>当前排序依据：</span>
+        <select class="sort-mode-select" onchange="changeHomeSortMode(this.value)">
+          <option value="module" ${homeSortMode==='module'?'selected':''}>按「${modMeta().name}」得分从高到低排序</option>
+          <option value="overall" ${homeSortMode==='overall'?'selected':''}>按「整车综合得分」从高到低排序</option>
+        </select>
+        <span>（共 ${list.length} 款评测车型，点击卡片进入车型详情页）</span>
+      </div>
+      <div class="tool-btns">
+        <button class="upload-btn" onclick="selectModuleMenu('${curModule}','calc')">🧮 分值计算规则</button>
+        <button class="upload-btn" onclick="selectModuleMenu('${curModule}','routes')">🗺️ 预设测试路线</button>
+        ${isAdmin ? `
+        <button class="upload-btn" onclick="addNewVehicleModal()">➕ 新增评测车型</button>
+        <button class="upload-btn" onclick="downloadTemplate()">⬇ 下载导入模板</button>
+        <label class="upload-btn">📥 导入车型数据(JSON)
+          <input type="file" accept=".json,application/json" onchange="importVehicle(this)"></label>` : ''}
+      </div>
+    </div>
+    <div class="car-grid">
+      ${list.map((v, idx)=>{
+        const img = getCarImg(v.key);
+        const overall = formatOverallScore(v.overallRate);
+        const drv = v.drivingRate || '90.00%';
+        const prk = v.parkingRate || '85.00%';
+        const act = v.activeSafetyRate || '92.00%';
+        const rtObj = getVehicleRouteObj(v, curModule);
+        return `
+        <div class="car-card ${checkedKeys.has(v.key)?'checked':''}" onclick="enterSingle('${v.key}')">
+          <div class="card-top-actions">
+            <label class="card-check" onclick="event.stopPropagation()">
+              <input type="checkbox" ${checkedKeys.has(v.key)?'checked':''}
+                     onchange="toggleCheck('${v.key}', this.checked)"> 对比
+            </label>
+            ${isAdmin ? `<label class="card-upload" onclick="event.stopPropagation()">📷 更换图片
+              <input type="file" accept="image/*" onchange="uploadCarImg('${v.key}', this)"></label>` : ''}
+          </div>
+          <div class="card-header">
+            <div class="car-title-wrap">
+              <span class="car-rank-tag">NO.${idx+1}</span>
+              <div class="car-title">${isAdmin ? `<span contenteditable="true" onclick="event.stopPropagation()" onblur="editCarField('${v.key}','name',this)">${v.name}</span>` : v.name}</div>
+            </div>
+            <div class="car-logo">${brandLogoSVG(v)}</div>
+          </div>
+          <div class="car-img-wrap">
+            ${img ? `<img src="${img}" alt="${v.name}">` : defaultCarIllustration(v)}
+          </div>
+
+          <div class="card-route-bar" onclick="event.stopPropagation(); selectModuleMenu('${curModule}','routes')"
+               data-doc-key="route:${rtObj.code}" data-doc-title="测试路线：${rtObj.code}" data-doc-desc="${rtObj.name}（里程：${rtObj.length}，核心路段：${rtObj.scenes}）" data-doc-tag="对应测试路线">
+            <span>🛣️ ${rtObj.code}（${rtObj.name}）</span>
+          </div>
+
+          <div class="overall-box" data-doc-key="overall:${v.key}" data-doc-title="${v.name} · 综合得分" data-doc-desc="综合得分 = 行车智驾得分×40% + 泊车智驾得分×30% + 主动安全得分×30%。" data-doc-tag="综合评分说明">
+            <span class="overall-label">综合得分</span>
+            <span class="overall-val">${isAdmin ? `<span contenteditable="true" onclick="event.stopPropagation()" onblur="editCarField('${v.key}','overallRate',this)">${overall}</span>` : overall}</span>
+          </div>
+
+          <div class="sub-scores">
+            <div class="sub-item ${curModule==='driving'?'active-mod':''}">
+              <div class="sub-label">行车智驾</div>
+              <div class="sub-val c-orange">${isAdmin ? `<span contenteditable="true" onclick="event.stopPropagation()" onblur="editCarField('${v.key}','drivingRate',this)">${drv}</span>` : drv}</div>
+            </div>
+            <div class="sub-item ${curModule==='parking'?'active-mod':''}">
+              <div class="sub-label">泊车智驾</div>
+              <div class="sub-val c-blue">${isAdmin ? `<span contenteditable="true" onclick="event.stopPropagation()" onblur="editCarField('${v.key}','parkingRate',this)">${prk}</span>` : prk}</div>
+            </div>
+            <div class="sub-item ${curModule==='active_safety'?'active-mod':''}">
+              <div class="sub-label">主动安全</div>
+              <div class="sub-val c-green">${isAdmin ? `<span contenteditable="true" onclick="event.stopPropagation()" onblur="editCarField('${v.key}','activeSafetyRate',this)">${act}</span>` : act}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <button id="cmpBtn" onclick="enterCompare()">对比已选车型</button>`;
+  updateCmpBtn();
+}
+
+function toggleCheck(key, on){
+  on ? checkedKeys.add(key) : checkedKeys.delete(key);
+  renderHome();
+}
+function updateCmpBtn(){
+  const btn = document.getElementById('cmpBtn'); if(!btn) return;
+  if(checkedKeys.size >= 2){
+    btn.style.display = 'block';
+    btn.textContent = `对比已选 ${checkedKeys.size} 款车型（${[...checkedKeys].map(k=>DB.vehicles.find(v=>v.key===k).name).join(' / ')}）`;
+  } else btn.style.display = 'none';
+}
+
+/* =====================================================================
+   核心需求2 & 需求3：车型评测详情页底部全量问题汇总图表
+   - 移除图表下方的指标+数值小方框（只保留图表本身）
+   - 右上角增加下拉菜单切换显示“柱状图 / 扇形图”
+   ===================================================================== */
+function changeSummaryChartType(newType){
+  summaryChartType = newType;
+  if(curVehicle) renderSummaryChartsOnDetail(curVehicle);
+}
+
+function renderSummaryChartsOnDetail(v){
+  if(curModule !== 'driving') return;
+  const catDom = document.getElementById('detailCatChartBox');
+  const tkDom  = document.getElementById('detailTkChartBox');
+  if(!catDom || !tkDom) return;
+
+  const allIssues = getAllVehicleDrivingIssues(v);
+  const catMap = {};
+  const tkMap = { '安全接管':0, '领航接管':0, '违规接管':0, '效率接管':0 };
+  allIssues.forEach(it=>{
+    if(it.cat) catMap[it.cat] = (catMap[it.cat] || 0) + 1;
+    if(it.tk && (it.tk in tkMap)) tkMap[it.tk]++;
+  });
+  const catNames = Object.keys(catMap).filter(k=>catMap[k] > 0);
+  const catVals  = catNames.map(k=>catMap[k]);
+  const tkNames  = FOUR_TAKEOVERS.filter(k=>tkMap[k] > 0);
+  const tkVals   = tkNames.map(k=>tkMap[k]);
+
+  const axisTxtColor = isDarkMode ? '#cbd5e1' : '#334155';
+  const splitLineColor = isDarkMode ? '#1e3452' : '#e2e8f0';
+  const palette = ['#2980b9','#b7950b','#7d3c98','#1abc9c','#d35400','#e74c3c','#34495e','#16a085'];
+  const tkColorMap = { '安全接管':'#2563eb', '领航接管':'#0891b2', '违规接管':'#ca8a04', '效率接管':'#7c3aed' };
+
+  if(detailCatChart) detailCatChart.dispose();
+  if(detailTkChart)  detailTkChart.dispose();
+  detailCatChart = echarts.init(catDom);
+  detailTkChart  = echarts.init(tkDom);
+
+  if(summaryChartType === 'pie'){
+    detailCatChart.setOption({
+      backgroundColor:'transparent',
+      tooltip:{ show:false },
+      legend:{ bottom:0, textStyle:{color:axisTxtColor, fontSize:12} },
+      series:[{
+        name:'问题类别', type:'pie', radius:['32%','66%'], center:['50%','45%'],
+        label:{ show:true, color:axisTxtColor, fontWeight:'bold', formatter:'{b}: {c}项 ({d}%)' },
+        data: catNames.map((n,i)=>({
+          name: n, value: catVals[i],
+          itemStyle:{ color: palette[i % palette.length] }
+        }))
+      }]
+    }, true);
+
+    detailTkChart.setOption({
+      backgroundColor:'transparent',
+      tooltip:{ show:false },
+      legend:{ bottom:0, textStyle:{color:axisTxtColor, fontSize:12} },
+      series:[{
+        name:'四大接管', type:'pie', radius:['32%','66%'], center:['50%','45%'],
+        label:{ show:true, color:axisTxtColor, fontWeight:'bold', formatter:'{b}: {c}次 ({d}%)' },
+        data: tkNames.map(n=>({
+          name: n, value: tkMap[n],
+          itemStyle:{ color: tkColorMap[n] || '#2563eb' }
+        }))
+      }]
+    }, true);
+  } else {
+    detailCatChart.setOption({
+      backgroundColor:'transparent',
+      tooltip:{ show:false },
+      grid:{ left:'5%', right:'6%', top:30, bottom:42, containLabel:true },
+      xAxis:{ type:'category', data:catNames, axisLabel:{color:axisTxtColor, fontSize:12, fontWeight:600, interval:0, rotate:catNames.length>5?20:0}, axisLine:{lineStyle:{color:'#64748b'}} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        name:'问题数量', type:'bar', barWidth:'40%',
+        label:{ show:true, position:'top', color:axisTxtColor, fontWeight:'bold', formatter:'{c} 项' },
+        data: catNames.map((n,i)=>({
+          value: catVals[i],
+          itemStyle:{ color: palette[i % palette.length], borderRadius:[6,6,0,0] }
+        }))
+      }]
+    }, true);
+
+    detailTkChart.setOption({
+      backgroundColor:'transparent',
+      tooltip:{ show:false },
+      grid:{ left:'5%', right:'6%', top:30, bottom:32, containLabel:true },
+      xAxis:{ type:'category', data:tkNames, axisLabel:{color:axisTxtColor, fontSize:13, fontWeight:600}, axisLine:{lineStyle:{color:'#64748b'}} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        name:'接管次数', type:'bar', barWidth:'40%',
+        label:{ show:true, position:'top', color:axisTxtColor, fontWeight:'bold', formatter:'{c} 次' },
+        data: tkNames.map(n=>({
+          value: tkMap[n],
+          itemStyle:{ color: tkColorMap[n] || '#2563eb', borderRadius:[6,6,0,0] }
+        }))
+      }]
+    }, true);
+  }
+
+  bindChartLongHover(detailCatChart, v, 'cat');
+  bindChartLongHover(detailTkChart, v, 'tk');
+}
+
+function bindChartLongHover(chartInst, vehicle, filterType){
+  let hoverT = null;
+  chartInst.off('mouseover');
+  chartInst.off('mouseout');
+  chartInst.on('mouseover', params=>{
+    if(params.componentType !== 'series') return;
+    clearTimeout(hoverT);
+    const keyName = params.name;
+    const ev = params.event && params.event.event;
+    const cx = ev ? ev.clientX : window.innerWidth / 2;
+    const cy = ev ? ev.clientY : window.innerHeight / 2;
+    hoverT = setTimeout(()=>{
+      const allIss = getAllVehicleDrivingIssues(vehicle);
+      const matched = filterType === 'cat' ? allIss.filter(x=>x.cat===keyName) : allIss.filter(x=>x.tk===keyName);
+      showIssueTablePopover(`${vehicle.name} · 「${keyName}」`, matched, cx, cy);
+    }, 500);
+  });
+  chartInst.on('mouseout', ()=>{
+    clearTimeout(hoverT);
+    hideDocPopover();
+  });
+}
+
+function enterSingle(key){
+  const v = DB.vehicles.find(x=>x.key===key); if(!v) return;
+  curVehicle = v; view = 's1'; curSubPage = 'results';
+  renderModuleTabs();
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('breadcrumb').innerHTML = `首页 / <b>${v.name}</b> · 车型评测详情（${modMeta().name}）`;
+  document.getElementById('homeArea').style.display = 'none';
+  document.getElementById('moduleSubPageArea').style.display = 'none';
+  document.getElementById('subChartArea').style.display = 'none';
+  const detailArea = document.getElementById('detailArea');
+  detailArea.style.display = 'block';
+
+  const img = getCarImg(v.key);
+  const rank = getVehicleRank(v, curModule);
+  const dims = allDims();
+  const values = dims.map(d=>getDimScore(v, d.key));
+  const modTotal = getModTotalScore(v, curModule);
+  const rtObj = getVehicleRouteObj(v, curModule);
+  const modRoutes = getModuleRoutes(curModule);
+  const overall = formatOverallScore(v.overallRate);
+
+  const vi = v.vehInfo || {};
+
+  const editSpan = (field, val) => isAdmin
+    ? `<span contenteditable="true" onblur="editCarField('${v.key}','${field}',this)">${val}</span>`
+    : val;
+
+  const editNested = (grp, fld, val) => isAdmin
+    ? `<span contenteditable="true" onblur="editNestedInfo('${v.key}','${grp}','${fld}',this)">${val}</span>`
+    : val;
+
+  const routeFieldHTML = isAdmin
+    ? `<select class="route-select-inline" onchange="changeVehicleRoute('${v.key}','${curModule}',this.value)">
+        ${modRoutes.map(r=>`<option value="${r.code}" ${r.code===rtObj.code?'selected':''}>${r.code}（${r.name}）</option>`).join('')}
+       </select>
+       <span class="route-badge-inline" style="margin-left:6px;" onclick="selectModuleMenu('${curModule}','routes')" title="点击查看预设路线详情">查看路线详情 →</span>`
+    : `<span class="route-badge-inline" onclick="selectModuleMenu('${curModule}','routes')" title="点击查看该编号测试路线详情">
+        🛣️ ${rtObj.code}（${rtObj.name}）
+       </span>`;
+
+  /* 核心需求2 & 需求3：底部全量问题汇总图表去掉下方指标框，右上角增加切换柱状图/扇形图下拉菜单 */
+  let summarySectionHTML = '';
+  if(curModule === 'driving'){
+    const allIssues = getAllVehicleDrivingIssues(v);
+    summarySectionHTML = `
+      <div class="eval-card" style="margin-top:26px;">
+        <div class="eval-card-head" style="margin-bottom:20px;padding-bottom:14px;">
+          <div class="eval-head-left">
+            <div class="eval-car-info">
+              <div class="ename">
+                <span>📊 ${v.name} · 行车全量问题汇总图表</span>
+                <span class="mod-pill">共 ${allIssues.length} 项实测问题</span>
+              </div>
+              <div class="esub">💡 提示：鼠标在图表对应柱子或扇区上长按停留（0.5秒），自动弹出对应问题的「测试问题清单」明细</div>
+            </div>
+          </div>
+          <div>
+            <select class="chart-type-select" onchange="changeSummaryChartType(this.value)">
+              <option value="bar" ${summaryChartType==='bar'?'selected':''}>📊 柱状图展示</option>
+              <option value="pie" ${summaryChartType==='pie'?'selected':''}>🥧 扇形图展示</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="chart-col">
+            <div class="col-head">不同「问题类别」全量汇总<span class="sub">仅显示存在数量的问题类别（长按对应区域弹出问题清单）</span></div>
+            <div id="detailCatChartBox" style="width:100%;height:340px;"></div>
+          </div>
+          <div class="chart-col">
+            <div class="col-head">「四大接管」全量汇总<span class="sub">仅显示存在数量的接管类别（长按对应区域弹出问题清单）</span></div>
+            <div id="detailTkChartBox" style="width:100%;height:340px;"></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  detailArea.innerHTML = `
+    <div class="detail-page">
+      <div class="hero-banner">
+        <div class="hero-left">
+          <div class="hero-title-row">
+            <div class="hero-logo">${brandLogoSVG(v)}</div>
+            <div class="hero-car-name">${editSpan('name', v.name)}</div>
+          </div>
+          <div class="hero-meta-list">
+            <div><span class="lbl">销售型号：</span>${editSpan('salesModel', v.salesModel || 'MAX')}</div>
+            <div><span class="lbl">生产企业：</span>${editSpan('manufacturer', v.manufacturer || '东风汽车集团有限公司')}</div>
+            <div><span class="lbl">测评年份：</span>${editSpan('year', v.year || '2026')}</div>
+            <div><span class="lbl">规程版本：</span>${editSpan('protocolVersion', v.protocolVersion || '2024年版')}</div>
+            <div style="margin-top:4px;"><span class="lbl">测试路线：</span>${routeFieldHTML}</div>
+          </div>
+          <div class="hero-score-row">
+            <span class="lbl">综合得分</span>
+            <span class="val">${editSpan('overallRate', overall)}</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-car-img">
+            ${img ? `<img src="${img}" alt="${v.name}">` : defaultCarIllustration(v)}
+          </div>
+          ${isAdmin ? `<label class="upload-btn" style="margin-top:10px;">📷 上传/更换车型图片
+            <input type="file" accept="image/*" onchange="uploadCarImg('${v.key}', this)"></label>` : ''}
+        </div>
+      </div>
+
+      <div class="info-tables-wrap">
+        <table class="blue-info-table">
+          <thead>
+            <tr><th colspan="4" class="table-main-title">车辆信息</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lbl-col">生产厂家</td>
+              <td class="val-col">${editNested('vehInfo','manufacturer', vi.manufacturer || '江铃汽车')}</td>
+              <td class="lbl-col">车辆型号</td>
+              <td class="val-col">${editNested('vehInfo','model', vi.model || '江铃福特')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">车辆类型</td>
+              <td class="val-col">${editNested('vehInfo','type', vi.type || '越野SUV')}</td>
+              <td class="lbl-col">动力方式</td>
+              <td class="val-col">${editNested('vehInfo','power', vi.power || 'REEV')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">车端传感器配置</td>
+              <td class="val-col">${editNested('vehInfo','sensors', vi.sensors || '11V1L（7V1L+4V）')}</td>
+              <td class="lbl-col">车辆识别代号（VIN）</td>
+              <td class="val-col">${editNested('vehInfo','vin', vi.vin || 'LXWHEKDC5SHF80915')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">长*宽*高（mm）</td>
+              <td class="val-col">${editNested('vehInfo','dimensions', vi.dimensions || '5000*1960*1770')}</td>
+              <td class="lbl-col">轴距（mm）</td>
+              <td class="val-col">${editNested('vehInfo','wheelbase', vi.wheelbase || '2950')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">前后轮距（mm）</td>
+              <td class="val-col">${editNested('vehInfo','track', vi.track || '1670/1670')}</td>
+              <td class="lbl-col">最小离地间隙（mm）</td>
+              <td class="val-col">${editNested('vehInfo','clearance', vi.clearance || '210')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">接近角/离去角（°）</td>
+              <td class="val-col">${editNested('vehInfo','angles', vi.angles || '24°/27°')}</td>
+              <td class="lbl-col">轮胎规格</td>
+              <td class="val-col">${editNested('vehInfo','tire', vi.tire || '255/60 R19')}</td>
+            </tr>
+            <tr>
+              <td class="lbl-col">域控软件信息</td>
+              <td class="val-col">${editNested('vehInfo','domainSw', vi.domainSw || 'Orin 2.5.9 / TC397 2.6.5')}</td>
+              <td class="lbl-col">车机软件信息</td>
+              <td class="val-col">${editNested('vehInfo','iviSw', vi.iviSw || 'VOYAH OS 3.2.0')}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="eval-section">
+        <div class="eval-card" id="evalCardMain">
+          <div class="eval-card-head">
+            <div class="eval-head-left">
+              <div class="rank-num">${rank}<sup>${rankSuffix(rank)}</sup></div>
+              <div class="eval-thumb">${img ? `<img src="${img}" alt="${v.name}">` : defaultCarIllustration(v)}</div>
+              <div class="eval-car-info">
+                <div class="ename">
+                  <span>${v.name}</span>
+                  <span class="mod-pill">${modMeta().icon} ${modMeta().name}</span>
+                </div>
+                <div class="esub">
+                  <span>${editSpan('salesModel', v.salesModel || 'Max')}</span>
+                  <i>|</i>
+                  <span>系统版本: ${editSpan('sysVersion', v.sysVersion || '4.4.0')}</span>
+                  <i>|</i>
+                  <span>测试路线编号: <b>${rtObj.code}</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="eval-head-right" onclick="toggleEvalCard()">
+              <div class="eval-total-score" title="当前模块加权总分（依据分值计算规则得出）">
+                ${isAdmin ? `<input class="score-input" style="width:95px;font-size:30px;color:#e65c00;font-weight:700;" type="number" step="any" value="${modTotal}" onclick="event.stopPropagation()" onchange="editModTotal('${v.key}',this.value)">` : modTotal}
+              </div>
+              <span class="eval-arrow">︿</span>
+            </div>
+          </div>
+
+          <div class="eval-card-body">
+            <div class="eval-radar-wrap">
+              <div id="singleRadarBox" class="eval-radar-box"></div>
+            </div>
+            <div class="eval-dims-grid">
+              ${dims.map(d=>`
+                <div class="eval-dim-item"
+                     data-doc-key="dim:${curModule}:${d.key}" data-doc-title="${d.name}（权重 ${d.weight}%）" data-doc-desc="${d.overview}" data-doc-tag="${modMeta().short} · 一级指标说明"
+                     onclick="enterSingleDim('${d.key}')">
+                  <div class="eval-dim-name">${nameSpan(d.name, `editDimName('${d.key}',this)`)} <span style="font-size:11.5px;color:#8c96a6;">(${d.weight}%)</span></div>
+                  <div class="eval-dim-score">${scoreCell(v.key, getDimScore(v, d.key), `editDimScore('${v.key}','${d.key}',this.value)`)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          ${isAdmin ? `<div class="add-center" style="margin-top:16px;"><button class="add-btn" onclick="addDim()">➕ 新增「${modMeta().name}」一级指标</button></div>` : ''}
+        </div>
+
+        ${summarySectionHTML}
+      </div>
+    </div>
+  `;
+
+  const radarDom = document.getElementById('singleRadarBox');
+  if(singleRadarChart) singleRadarChart.dispose();
+  singleRadarChart = echarts.init(radarDom);
+  const maxVal = adaptiveMax(values);
+  const labelColor = isDarkMode ? '#cbd5e1' : '#333';
+  const splitColors = isDarkMode
+    ? ['#16263b','#1b2e47','#203654','#253e60']
+    : ['#d9dce2','#e2e5ea','#ebedf2','#f2f4f7'];
+
+  singleRadarChart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{ trigger:'item' },
+    radar:{
+      shape:'circle',
+      center:['50%','52%'],
+      radius:'64%',
+      splitNumber:4,
+      indicator: dims.map(d=>({ name: d.name, max: maxVal })),
+      axisName:{ color:labelColor, fontSize:13, fontWeight:500 },
+      splitArea:{ areaStyle:{ color:splitColors } },
+      axisLine:{ lineStyle:{ color:'rgba(160,170,185,0.45)', type:'dashed' } },
+      splitLine:{ lineStyle:{ color:'rgba(160,170,185,0.35)' } }
+    },
+    series:[{
+      type:'radar',
+      data:[{
+        value: values,
+        name: v.name,
+        symbol:'circle',
+        symbolSize:6,
+        itemStyle:{ color:'#e66c1a' },
+        lineStyle:{ color:'#e66c1a', width:1.8 },
+        areaStyle:{ color:'rgba(230, 126, 34, 0.28)' }
+      }]
+    }]
+  }, true);
+
+  bindHitCustom(singleRadarChart, radarDom, dims, [values], k=>enterSingleDim(k), d=>d.key);
+
+  if(curModule === 'driving'){
+    renderSummaryChartsOnDetail(v);
+  }
+}
+
+function toggleEvalCard(){
+  const card = document.getElementById('evalCardMain');
+  if(card) card.classList.toggle('collapsed');
+}
+
+/* ================= 雷达图通用构建 ================= */
+function radarOption(dims, values, max, seriesColor, withValues){
+  const rich = {};
+  const txtColor = isDarkMode ? '#e2e8f0' : '#1e293b';
+  const splitColors = isDarkMode
+    ? ['#16263b','#1b2e47','#203654','#253e60']
+    : ['#e2e5ea','#ebedf2','#f2f4f7','#f8fafc'];
+  dims.forEach((d,i)=>{
+    rich[`c${i}`] = {color:txtColor, fontSize:12, fontWeight:'bold', lineHeight:16, align:'center'};
+    if(withValues) rich[`v${i}`] = {color:'#ff9838', fontSize:11, fontWeight:'bold', align:'center', padding:[0,0,2,0]};
+  });
+  return {
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    radar:{ shape:'circle', center:['50%','50%'], radius:'56%',
+      indicator: dims.map((d,i)=>({ name: withValues
+        ? `{c${i}|${d.name}}\n{v${i}|${values[i]}分}` : `{c${i}|${d.name}}`, max })),
+      axisName:{ rich },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:splitColors}},
+      axisLine:{lineStyle:{color:'#64748b', type:'dashed'}}, splitLine:{lineStyle:{color:'#64748b'}} },
+    series:[{ type:'radar', data:[{ value:values,
+      areaStyle:{color:'rgba(230, 126, 34, 0.25)'}, lineStyle:{color:'#e66c1a',width:2},
+      itemStyle:{color:'#e66c1a'}, symbolSize:6 }] }]
+  };
+}
+function radarMultiOption(dims, valuesOf, vehicles){
+  const txtColor = isDarkMode ? '#e2e8f0' : '#1e293b';
+  const splitColors = isDarkMode
+    ? ['#16263b','#1b2e47','#203654','#253e60']
+    : ['#e2e5ea','#ebedf2','#f2f4f7','#f8fafc'];
+  return {
+    backgroundColor:'transparent', tooltip:{trigger:'item'},
+    legend:{ bottom:0, textStyle:{color:txtColor,fontSize:12}, data:vehicles.map(v=>v.name) },
+    radar:{ shape:'circle', center:['50%','47%'], radius:'54%',
+      indicator: dims.map(d=>({ name:`{c|${d.name}}`, max:adaptiveMax(valuesOf.flat()) })),
+      axisName:{ rich:{ c:{color:txtColor,fontSize:12,fontWeight:'bold',align:'center',lineHeight:16} } },
+      splitNumber:4,
+      splitArea:{areaStyle:{color:splitColors}},
+      axisLine:{lineStyle:{color:'#64748b', type:'dashed'}}, splitLine:{lineStyle:{color:'#64748b'}} },
+    series:[{ type:'radar',
+      data: vehicles.map((v,i)=>({ name:v.name, value:valuesOf[i],
+        areaStyle:{color:v.color+'28'}, lineStyle:{color:v.color,width:2},
+        itemStyle:{color:v.color}, symbolSize:5 })) }]
+  };
+}
+
+function setChartHeight(slot, n){
+  const box = document.getElementById('chart'+slot);
+  let h = 360 + Math.min(Math.max(n,3), 16) * 12;
+  h = Math.max(360, Math.min(h, 520));
+  box.style.height = h + 'px';
+  charts[slot].resize();
+}
+
+function bindHitCustom(chart, el, items, valuesOf, onClick, keyOf){
+  const max = adaptiveMax(valuesOf.flat());
+  const n = items.length;
+  chart.off('click'); chart.getZr().off('click');
+  chart.getZr().on('click', params=>{
+    const x = params.offsetX, y = params.offsetY;
+    const w = el.clientWidth, h = el.clientHeight;
+    const c = [w*.5, h*.51];
+    const r = .56*Math.min(w,h)/2;
+    let bestIdx = -1, bestDist = Infinity;
+    items.forEach((it,i)=>{
+      const ang = -Math.PI/2 - i*2*Math.PI/n;
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      const lx = c[0] + ux*(r + 36), ly = c[1] + uy*(r + 36);
+      let cand = Math.hypot(x-lx, y-ly);
+      if(cand > 65) cand = Infinity;
+      valuesOf.forEach(vals=>{
+        const rr = r * (Math.min(vals[i], max)/max);
+        const dd = Math.hypot(x-(c[0]+ux*rr), y-(c[1]+uy*rr));
+        if(dd < 28) cand = Math.min(cand, dd);
+      });
+      if(cand < bestDist){ bestDist = cand; bestIdx = i; }
+    });
+    if(bestIdx >= 0) onClick(keyOf(items[bestIdx]));
+  });
+}
+function bindHit(slot, items, valuesOf, onClick, keyOf){
+  bindHitCustom(charts[slot], document.getElementById('chart'+slot), items, valuesOf, onClick, keyOf);
+}
+
+function showSubChartSingle(){
+  document.getElementById('homeArea').style.display = 'none';
+  document.getElementById('detailArea').style.display = 'none';
+  document.getElementById('moduleSubPageArea').style.display = 'none';
+  document.getElementById('subChartArea').style.display = 'block';
+  document.getElementById('chartsWrap').classList.add('single');
+  document.getElementById('colB').style.display = 'none';
+  document.getElementById('s3ExtraBottom').innerHTML = '';
+  charts.A.resize();
+}
+function showSubChartDual(){
+  document.getElementById('homeArea').style.display = 'none';
+  document.getElementById('detailArea').style.display = 'none';
+  document.getElementById('moduleSubPageArea').style.display = 'none';
+  document.getElementById('subChartArea').style.display = 'block';
+  document.getElementById('chartsWrap').classList.remove('single');
+  document.getElementById('colB').style.display = 'block';
+  charts.A.resize();
+  charts.B.resize();
+}
+
+/* ================= 单车型：二级（子项评价雷达图） ================= */
+function enterSingleDim_(dimKey){
+  const dim = findDim(dimKey); if(!dim) return;
+  const v = curVehicle;
+  view = 's2'; showSubChartSingle();
+  setChartHeight('A', dim.children.length);
+  document.getElementById('headA').innerHTML =
+    `${nameSpan(dim.name, `editDimName('${dimKey}',this)`)}<span class="sub">${v.name} · ${modMeta().name} · 二级指标评价雷达图（点击指标进入问题详情页）</span>`;
+  document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / <b>${dim.name}</b>（${modMeta().short}）· 二级指标`;
+
+  const values = v.modChildren[curModule][dimKey];
+  charts.A.setOption(radarOption(dim.children, values, adaptiveMax(values), v.color, true), true);
+  bindHit('A', dim.children, [values], id=>enterSingleChild(dimKey, id), c=>c.id);
+
+  document.getElementById('panelA').innerHTML = `
+    <div class="total-bar">
+      <span>${v.name} · ${dim.name} 一级加权得分（按二级指标权重自动计算）</span>
+      <span>${getDimScore(v, dimKey)} 分</span>
+    </div>
+    <div class="score-title">点击雷达图顶点或下方二级指标卡片进入三级问题详情页</div>
+    <div class="score-row">
+      ${dim.children.map((c,i)=>`
+        <div class="score-item clk"
+             data-doc-key="child:${c.id}" data-doc-title="${c.name}（权重 ${c.weight}%）" data-doc-desc="${c.overview}" data-doc-tag="${dim.name} · 二级指标说明"
+             onclick="enterSingleChild('${dimKey}','${c.id}')">
+          <div class="num">${scoreCell(v.key, values[i], `editChildScore('${v.key}','${dimKey}',${i},this.value)`)}</div>
+          <div class="name">${nameSpan(c.name, `editChildName('${dimKey}','${c.id}',this)`)} <span style="font-size:11px;color:#8c96a6;">(${c.weight}%)</span></div>
+        </div>`).join('')}
+    </div>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addChild('${dimKey}')">➕ 在「${dim.name}」下新增二级指标</button></div>` : ''}`;
+}
+
+/* =====================================================================
+   核心需求7：末页（三级问题详情页）
+   - 分支1：主动安全 -> 静态场景主动测试 (as_static) & 动态场景主动测试 (as_dynamic) -> 严格还原图一表格
+   - 分支2：主动安全 -> 误作用抑制能力 (as_false) -> 严格还原图二表格
+   - 分支3：主动安全其他维度 & 泊车模块 -> 独立实测细项视图
+   - 分支4：行车模块 (driving) -> 四大接管+问题类别统计图 & 测试问题清单
+   ===================================================================== */
+function enterSingleChild(dimKey, childId){
+  const dim = findDim(dimKey);
+  const idx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[idx]; const v = curVehicle;
+  lastChildId = childId;
+  view = 's3';
+
+  const axisTxtColor = isDarkMode ? '#cbd5e1' : '#334155';
+  const splitLineColor = isDarkMode ? '#1e3452' : '#e2e8f0';
+
+  // ---------------- 分支1：主动安全 - 静态场景主动测试 / 动态场景主动测试（还原图一） ----------------
+  if(curModule === 'active_safety' && (dimKey === 'as_static' || dimKey === 'as_dynamic')){
+    showSubChartDual();
+    const rows = getASSceneTestList(v, childId, child.name);
+    const rtObj = getVehicleRouteObj(v, 'active_safety');
+    document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / ${dim.name} / <b>${child.name}</b> · 场景主动测试问题详情`;
+
+    const brakedMap = {}, holdMap = {};
+    rows.forEach(r=>{
+      if(r.braked) brakedMap[r.braked] = (brakedMap[r.braked] || 0) + 1;
+      if(r.hold && r.hold !== '-') holdMap[r.hold] = (holdMap[r.hold] || 0) + 1;
+    });
+    const bNames = Object.keys(brakedMap);
+    const hNames = Object.keys(holdMap);
+
+    document.getElementById('headA').innerHTML = `📊 「${child.name}」是否刹停统计<span class="sub">共 ${rows.length} 组测试车速/重叠率工况</span>`;
+    document.getElementById('chartA').style.height = '300px';
+    charts.A.resize();
+    charts.A.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'6%', right:'6%', top:30, bottom:30, containLabel:true },
+      xAxis:{ type:'category', data:bNames, axisLabel:{color:axisTxtColor,fontSize:13,fontWeight:700} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        type:'bar', barWidth:'38%',
+        label:{show:true,position:'top',color:axisTxtColor,fontWeight:'bold',formatter:'{c} 组'},
+        data: bNames.map(n=>({
+          value: brakedMap[n],
+          itemStyle:{ color: n==='刹停' ? '#16a34a' : '#dc2626', borderRadius:[6,6,0,0] }
+        }))
+      }]
+    }, true);
+
+    document.getElementById('headB').innerHTML = `🛡️ 「${child.name}」刹停后是否保压统计<span class="sub">保压状态分布</span>`;
+    document.getElementById('chartB').style.height = '300px';
+    charts.B.resize();
+    charts.B.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'6%', right:'6%', top:30, bottom:30, containLabel:true },
+      xAxis:{ type:'category', data:hNames, axisLabel:{color:axisTxtColor,fontSize:13,fontWeight:700} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        type:'bar', barWidth:'38%',
+        label:{show:true,position:'top',color:axisTxtColor,fontWeight:'bold',formatter:'{c} 组'},
+        data: hNames.map(n=>({
+          value: holdMap[n],
+          itemStyle:{ color: n==='保压' ? '#00189c' : '#df6b20', borderRadius:[6,6,0,0] }
+        }))
+      }]
+    }, true);
+
+    document.getElementById('panelA').innerHTML = '';
+    document.getElementById('panelB').innerHTML = '';
+
+    const curChildScore = v.modChildren.active_safety[dimKey][idx];
+    document.getElementById('s3ExtraBottom').innerHTML = `
+      <div class="total-bar" style="width:100%;margin-top:22px;">
+        <span>📌 ${v.name} · ${dim.name} → <b>${child.name}</b>（测试路线：<b>${rtObj.code}</b>）| 当前二级指标得分：<b>${curChildScore} 分</b></span>
+        ${isAdmin ? `<button class="upload-btn" style="background:#00189c;color:#fff;border-color:#00189c;" onclick="insertASSceneRow('${v.key}','${dimKey}','${childId}',${rows.length})">➕ 在末尾新增测试工况行</button>` : `<span style="font-size:12.5px;color:#64748b;">🔒 访客只读模式</span>`}
+      </div>
+
+      <!-- 严格还原图一：深蓝+橙色表头测试记录表 -->
+      <div class="fig1-wrap">
+        <div class="issue-table-scroll">
+          <table class="fig1-table">
+            <thead>
+              <tr>
+                <th class="th-blue" style="width:68px;">序号</th>
+                <th class="th-blue" style="width:130px;">测试目标</th>
+                <th class="th-blue" style="width:120px;">测试车速<br>(km/h)</th>
+                <th class="th-blue" style="width:120px;">目标速度<br>(km/h)</th>
+                <th class="th-blue" style="width:105px;">重叠率</th>
+                <th class="th-orange" style="width:125px;">测试时间戳</th>
+                <th class="th-orange" style="width:115px;">是否刹停</th>
+                <th class="th-orange" style="width:115px;">是否保压</th>
+                <th class="th-orange" style="width:115px;">刹停距离<br>(m)</th>
+                <th class="th-orange" style="width:115px;">碰撞速度<br>(km/h)</th>
+                ${isAdmin ? `<th class="th-orange" style="width:92px;">操作</th>` : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i)=>{
+                const cell = (fld, val) => isAdmin
+                  ? `<span contenteditable="true" onblur="editASSceneField('${v.key}','${dimKey}','${childId}',${i},'${fld}',this.innerText)">${val!==undefined?val:''}</span>`
+                  : (val!==undefined?val:'');
+                return `
+                  <tr>
+                    <td>${cell('seq', r.seq)}</td>
+                    <td>${cell('target', r.target)}</td>
+                    <td>${cell('testSpeed', r.testSpeed)}</td>
+                    <td>${cell('targetSpeed', r.targetSpeed)}</td>
+                    <td>${cell('overlap', r.overlap)}</td>
+                    <td>${cell('ts', r.ts)}</td>
+                    <td style="font-weight:700;color:${r.braked==='未刹停'?'#dc2626':'inherit'};">${cell('braked', r.braked)}</td>
+                    <td>${cell('hold', r.hold)}</td>
+                    <td>${cell('dist', r.dist)}</td>
+                    <td>${cell('collSpeed', r.collSpeed)}</td>
+                    ${isAdmin ? `<td>
+                      <button class="row-action-btn" style="color:#00189c;border-color:#94a3b8;" onclick="insertASSceneRow('${v.key}','${dimKey}','${childId}',${i+1})">➕插入</button>
+                      <button class="del-issue-btn" style="color:#dc2626;border-color:#94a3b8;" onclick="deleteASSceneRow('${v.key}','${dimKey}','${childId}',${i})">✕</button>
+                    </td>` : ''}
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // ---------------- 分支2：主动安全 - 误作用抑制能力（还原图二） ----------------
+  if(curModule === 'active_safety' && dimKey === 'as_false'){
+    showSubChartDual();
+    const rows = getASFalseIssueList(v, childId, child.name);
+    const rtObj = getVehicleRouteObj(v, 'active_safety');
+    document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / ${dim.name} / <b>${child.name}</b> · 误作用问题详情`;
+
+    const catMap = {}, fnMap = {};
+    rows.forEach(r=>{
+      if(r.targetCat) catMap[r.targetCat] = (catMap[r.targetCat] || 0) + 1;
+      if(r.trigFn)    fnMap[r.trigFn]       = (fnMap[r.trigFn] || 0) + 1;
+    });
+    const cNames = Object.keys(catMap);
+    const fNames = Object.keys(fnMap);
+
+    document.getElementById('headA').innerHTML = `📊 「${child.name}」目标类别统计<span class="sub">Pedestrian / CAR 等误触发目标分布</span>`;
+    document.getElementById('chartA').style.height = '300px';
+    charts.A.resize();
+    charts.A.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'6%', right:'6%', top:30, bottom:30, containLabel:true },
+      xAxis:{ type:'category', data:cNames, axisLabel:{color:axisTxtColor,fontSize:13,fontWeight:700} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        type:'bar', barWidth:'38%',
+        label:{show:true,position:'top',color:axisTxtColor,fontWeight:'bold',formatter:'{c} 次'},
+        data: cNames.map((n,i)=>({ value:catMap[n], itemStyle:{color:i%2===0?'#2563eb':'#d97706',borderRadius:[6,6,0,0]} }))
+      }]
+    }, true);
+
+    document.getElementById('headB').innerHTML = `🛡️ 「${child.name}」触发功能统计<span class="sub">共记录 ${rows.length} 条 Trigger 事件</span>`;
+    document.getElementById('chartB').style.height = '300px';
+    charts.B.resize();
+    charts.B.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'6%', right:'6%', top:30, bottom:30, containLabel:true },
+      xAxis:{ type:'category', data:fNames, axisLabel:{color:axisTxtColor,fontSize:13,fontWeight:700} },
+      yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      series:[{
+        type:'bar', barWidth:'38%',
+        label:{show:true,position:'top',color:axisTxtColor,fontWeight:'bold',formatter:'{c} 次'},
+        data: fNames.map(n=>({ value:fnMap[n], itemStyle:{color:'#0891b2',borderRadius:[6,6,0,0]} }))
+      }]
+    }, true);
+
+    document.getElementById('panelA').innerHTML = '';
+    document.getElementById('panelB').innerHTML = '';
+
+    const curChildScore = v.modChildren.active_safety[dimKey][idx];
+    const filterIcon = `<span class="fig2-filter-icon"><i></i><i></i><i></i></span>`;
+
+    document.getElementById('s3ExtraBottom').innerHTML = `
+      <div class="total-bar" style="width:100%;margin-top:22px;">
+        <span>📌 ${v.name} · ${dim.name} → <b>${child.name}</b>（测试路线：<b>${rtObj.code}</b>）| 当前二级指标得分：<b>${curChildScore} 分</b></span>
+        ${isAdmin ? `<button class="upload-btn" style="background:#1d3557;color:#fff;border-color:#3b82f6;" onclick="insertASFalseRow('${v.key}','${dimKey}','${childId}',${rows.length})">➕ 在末尾新增 Issue 记录</button>` : `<span style="font-size:12.5px;color:#64748b;">🔒 访客只读模式</span>`}
+      </div>
+
+      <!-- 严格还原图二：深黑底色 + 右下角蓝色筛选图标的 Issue 清单表 -->
+      <div class="fig2-wrap">
+        <div class="issue-table-scroll">
+          <table class="fig2-table">
+            <thead>
+              <tr>
+                <th style="width:95px;">问题编号${filterIcon}</th>
+                <th style="width:92px;">测试日期${filterIcon}</th>
+                <th style="width:82px;">测试车辆${filterIcon}</th>
+                <th style="width:190px;">测试版本${filterIcon}</th>
+                <th style="width:155px;">Ticket ID${filterIcon}</th>
+                <th style="width:165px;">Trigger 时间${filterIcon}</th>
+                <th class="th-left">问题描述${filterIcon}</th>
+                <th style="width:95px;">目标类别${filterIcon}</th>
+                <th style="width:85px;">触发功能${filterIcon}</th>
+                <th style="width:85px;">触发类型${filterIcon}</th>
+                ${isAdmin ? `<th style="width:92px;">操作</th>` : ''}
+              </tr>
+              <tr class="sub-empty-row">
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                ${isAdmin ? `<td></td>` : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i)=>{
+                const cell = (fld, val) => isAdmin
+                  ? `<span contenteditable="true" onblur="editASFalseField('${v.key}','${dimKey}','${childId}',${i},'${fld}',this.innerText)">${val!==undefined?val:''}</span>`
+                  : (val!==undefined?val:'');
+                return `
+                  <tr class="data-row">
+                    <td>${cell('code', r.code)}</td>
+                    <td>${cell('date', r.date)}</td>
+                    <td>${cell('car', r.car)}</td>
+                    <td>${cell('ver', r.ver)}</td>
+                    <td>${cell('ticket', r.ticket)}</td>
+                    <td>${cell('triggerTime', r.triggerTime)}</td>
+                    <td class="td-left">${cell('desc', r.desc)}</td>
+                    <td>${cell('targetCat', r.targetCat)}</td>
+                    <td>${cell('trigFn', r.trigFn)}</td>
+                    <td>${cell('trigType', r.trigType)}</td>
+                    ${isAdmin ? `<td>
+                      <button class="row-action-btn" onclick="insertASFalseRow('${v.key}','${dimKey}','${childId}',${i+1})">➕插入</button>
+                      <button class="del-issue-btn" onclick="deleteASFalseRow('${v.key}','${dimKey}','${childId}',${i})">✕</button>
+                    </td>` : ''}
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // ---------------- 分支3：泊车模块 或 主动安全其他维度（横向预警纠偏/纵向安全响应） ----------------
+  if(curModule !== 'driving'){
+    showSubChartSingle();
+    const detail = metricList(v, dim, child, curModule);
+    document.getElementById('chartA').style.height = Math.max(300, detail.length*52+100) + 'px';
+    charts.A.resize();
+    document.getElementById('headA').innerHTML = `${dim.name} → ${child.name}<span class="sub">${v.name} · ${modMeta().name}独立实测细项得分</span>`;
+    document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / ${dim.name} / <b>${child.name}</b> · 实测细项明细`;
+
+    const names = detail.map(d=>d[0]);
+    const max = adaptiveMax(detail.map(d=>d[1]));
+    charts.A.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'3%', right:'8%', top:20, bottom:20, containLabel:true },
+      xAxis:{ type:'value', max, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      yAxis:{ type:'category', inverse:true, data:names,
+        axisLabel:{color:axisTxtColor,fontSize:13,fontWeight:600}, axisLine:{lineStyle:{color:'#94a3b8'}} },
+      series:[{ type:'bar', barWidth:'45%',
+        label:{show:true,position:'right',color:axisTxtColor,fontSize:12.5,formatter:p=>p.value+' 分'},
+        itemStyle:{color:'#e66c1a',borderRadius:[0,4,4,0]},
+        data:detail.map(d=>d[1]) }]
+    }, true);
+    charts.A.off('click'); charts.A.getZr().off('click');
+
+    document.getElementById('panelA').innerHTML = `
+      <div class="total-bar">
+        <span>${v.name} · ${child.name}（${modMeta().short}独立计分）</span>
+        <span>${detail.length} 项细项 · 合计 ${Math.round(detail.reduce((a,b)=>a+Number(b[1]),0)*10)/10} 分</span>
+      </div>
+      <div class="detail-cards">
+        ${detail.map((d,i)=>`
+          <div class="dcard">
+            <h3>${nameSpan(d[0], `editMetricName('${v.key}','${dimKey}','${child.id}',${i},this)`)}</h3>
+            <div class="drow"><span>实测得分</span>
+              <span>${scoreCell(v.key, d[1], `editMetricScore('${v.key}','${dimKey}','${child.id}',${i},this.value)`)}</span></div>
+            <div class="bar"><i style="width:${Math.min(100, d[1]/max*100)}%; background:#e66c1a"></i></div>
+          </div>`).join('')}
+      </div>
+      ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addMetric('${v.key}','${dimKey}','${child.id}')">➕ 为 ${v.name} 新增实测细项</button></div>` : ''}`;
+    return;
+  }
+
+  // ---------------- 分支4：行车模块（driving）专属的问题明细页 ----------------
+  showSubChartDual();
+  const issues = getIssueList(v, childId, 'driving');
+  const rtObj = getVehicleRouteObj(v, 'driving');
+
+  document.getElementById('breadcrumb').innerHTML = `首页 / ${v.name} / ${dim.name} / <b>${child.name}</b> · 问题明细页`;
+
+  const catCountMap = {};
+  issues.forEach(it=>{
+    if(!it.cat) return;
+    catCountMap[it.cat] = (catCountMap[it.cat] || 0) + 1;
+  });
+  const catNames = Object.keys(catCountMap).filter(k=>catCountMap[k] > 0);
+  const catVals  = catNames.map(k=>catCountMap[k]);
+
+  const tkCountMap = { '安全接管':0, '领航接管':0, '违规接管':0, '效率接管':0 };
+  issues.forEach(it=>{
+    if(it.tk && (it.tk in tkCountMap)) tkCountMap[it.tk]++;
+  });
+  const tkNames = FOUR_TAKEOVERS.filter(k=>tkCountMap[k] > 0);
+  const tkVals  = tkNames.map(k=>tkCountMap[k]);
+  const tkColorMap = { '安全接管':'#2563eb', '领航接管':'#0891b2', '违规接管':'#ca8a04', '效率接管':'#7c3aed' };
+
+  document.getElementById('headA').innerHTML = `📊 「${child.name}」不同问题类别数量统计<span class="sub">仅统计当前二级指标相关问题，数量为0的类别已隐藏（共 ${issues.length} 条记录）</span>`;
+  document.getElementById('chartA').style.height = '320px';
+  charts.A.resize();
+  charts.A.setOption({
+    backgroundColor:'transparent',
+    tooltip:{ trigger:'axis', axisPointer:{type:'shadow'} },
+    grid:{ left:'5%', right:'6%', top:30, bottom:38, containLabel:true },
+    xAxis:{ type:'category', data:catNames, axisLabel:{color:axisTxtColor, fontSize:12.5, fontWeight:600, interval:0}, axisLine:{lineStyle:{color:'#64748b'}} },
+    yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+    series:[{
+      name:'问题数量', type:'bar', barWidth:'38%',
+      label:{ show:true, position:'top', color:axisTxtColor, fontWeight:'bold', formatter:'{c} 项' },
+      data: catNames.map((n,i)=>({
+        value: catVals[i],
+        itemStyle:{ color: ['#2980b9','#b7950b','#7d3c98','#1abc9c','#d35400','#e74c3c'][i%6], borderRadius:[6,6,0,0] }
+      }))
+    }]
+  }, true);
+  charts.A.off('click'); charts.A.getZr().off('click');
+
+  const totalTakeovers = tkVals.reduce((a,b)=>a+b, 0);
+  document.getElementById('headB').innerHTML = `🛡️ 「${child.name}」四大接管数量统计<span class="sub">仅统计当前二级指标相关接管，数量为0的接管已隐藏（合计 ${totalTakeovers} 次接管）</span>`;
+  document.getElementById('chartB').style.height = '320px';
+  charts.B.resize();
+  charts.B.setOption({
+    backgroundColor:'transparent',
+    tooltip:{ trigger:'axis', axisPointer:{type:'shadow'} },
+    grid:{ left:'5%', right:'6%', top:30, bottom:32, containLabel:true },
+    xAxis:{ type:'category', data:tkNames, axisLabel:{color:axisTxtColor, fontSize:13, fontWeight:600}, axisLine:{lineStyle:{color:'#64748b'}} },
+    yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+    series:[{
+      name:'接管次数', type:'bar', barWidth:'38%',
+      label:{ show:true, position:'top', color:axisTxtColor, fontWeight:'bold', formatter:'{c} 次' },
+      data: tkNames.map((n,i)=>({
+        value: tkVals[i],
+        itemStyle:{ color: tkColorMap[n] || '#2563eb', borderRadius:[6,6,0,0] }
+      }))
+    }]
+  }, true);
+  charts.B.off('click'); charts.B.getZr().off('click');
+
+  document.getElementById('panelA').innerHTML = '';
+  document.getElementById('panelB').innerHTML = '';
+
+  const curChildScore = v.modChildren[curModule][dimKey][idx];
+  const formulaScore = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+
+  document.getElementById('s3ExtraBottom').innerHTML = `
+    <div class="total-bar" style="width:100%;margin-top:22px;">
+      <span>📌 ${v.name} · ${child.name}（测试路线：<b>${rtObj.code}</b>）| 当前二级指标得分：<b>${curChildScore} 分</b>（公式计算值：${formulaScore} 分）</span>
+      ${isAdmin ? `
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="upload-btn" onclick="syncChildScoreFromIssues('${v.key}','${dimKey}','${childId}',${idx})">🔄 按问题清单扣分同步至各级得分</button>
+        <button class="upload-btn" style="background:#007bc7;color:#fff;border-color:#007bc7;" onclick="insertIssueAt('${v.key}','${dimKey}','${childId}',${issues.length})">➕ 在末尾新增空白行</button>
+      </div>` : `<span style="font-size:12.5px;color:#64748b;">🔒 访客只读模式（仅管理员可修改问题列表与接管类别）</span>`}
+    </div>
+
+    <div class="issue-list-wrap">
+      <div class="issue-banner">
+        测试问题清单（${child.name}）
+        <span class="perm-tag">${isAdmin ? '✏️ 管理员模式：点击右侧「➕插入」可在此行下方插入新空白行' : '👁️ 访客只读模式'}</span>
+      </div>
+      <div class="issue-table-scroll">
+        <table class="issue-table">
+          <thead>
+            <tr>
+              <th style="width:64px;">序号</th>
+              <th style="width:92px;">功能</th>
+              <th style="width:175px;">时间戳</th>
+              <th>问题描述</th>
+              <th style="width:170px;">问题类别</th>
+              <th style="width:170px;">接管类别</th>
+              ${isAdmin ? `<th style="width:96px;">行操作</th>` : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${issues.map((it, i)=>{
+              const catCls = getCategoryPillClass(it.cat, i);
+              const tkCls  = getTakeoverPillClass(it.tk);
+
+              const catCellHTML = isAdmin ? `
+                <div class="pill-cell-inner">
+                  <select class="pill-select ${catCls}" onchange="changeIssueSelect('${v.key}','${dimKey}','${childId}',${i},'cat',this.value)">
+                    ${ISSUE_CATEGORIES.map(c=>`<option value="${c}" ${c===it.cat?'selected':''}>${c||''}</option>`).join('')}
+                  </select>
+                  <span class="pill-arrow">▼</span>
+                </div>` : `
+                <div class="pill-cell-inner">
+                  ${it.cat ? `<span class="issue-pill-readonly ${catCls}">${it.cat}</span>` : ''}
+                </div>`;
+
+              const tkCellHTML = isAdmin ? `
+                <div class="pill-cell-inner">
+                  <select class="pill-select ${tkCls}" onchange="changeIssueSelect('${v.key}','${dimKey}','${childId}',${i},'tk',this.value)">
+                    ${TAKEOVER_TYPES.map(t=>`<option value="${t}" ${t===it.tk?'selected':''}>${t||''}</option>`).join('')}
+                  </select>
+                  <span class="pill-arrow">▼</span>
+                </div>` : `
+                <div class="pill-cell-inner">
+                  ${it.tk ? `<span class="issue-pill-readonly ${tkCls}">${it.tk}</span>` : ''}
+                </div>`;
+
+              return `
+                <tr class="data-row">
+                  <td class="col-idx">${i+1}</td>
+                  <td class="col-fn">${isAdmin ? `<span contenteditable="true" onblur="editIssueField('${v.key}','${dimKey}','${childId}',${i},'fn',this.innerText)">${it.fn||''}</span>` : (it.fn||'')}</td>
+                  <td class="col-ts">${isAdmin ? `<span contenteditable="true" onblur="editIssueField('${v.key}','${dimKey}','${childId}',${i},'ts',this.innerText)">${it.ts||''}</span>` : (it.ts||'')}</td>
+                  <td class="col-desc">${isAdmin ? `<span contenteditable="true" onblur="editIssueField('${v.key}','${dimKey}','${childId}',${i},'desc',this.innerText)">${it.desc||''}</span>` : (it.desc||'')}</td>
+                  <td class="col-cat">${catCellHTML}</td>
+                  <td class="col-tk">${tkCellHTML}</td>
+                  ${isAdmin ? `<td class="col-del">
+                    <button class="row-action-btn" onclick="insertIssueAt('${v.key}','${dimKey}','${childId}',${i+1})" title="在此行下方插入新空白行">➕插入</button>
+                    <button class="del-issue-btn" onclick="deleteIssueRow('${v.key}','${dimKey}','${childId}',${i})" title="删除此行">✕</button>
+                  </td>` : ''}
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= 主动安全图一（静态/动态场景测试）与图二（误作用抑制）编辑/插入/删除交互 ================= */
+function editASSceneField(vKey, dimKey, childId, idx, field, val){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASSceneTestList(v, childId, child.name);
+  if(rows[idx]){
+    rows[idx][field] = val.trim();
+    const passCount = rows.filter(r=>r.braked==='刹停').length;
+    v.modChildren.active_safety[dimKey][cIdx] = rows.length ? Math.round((passCount / rows.length)*1000)/10 : 100;
+    recalcHierarchyForVehicle(v, 'active_safety', 'child', dimKey);
+    saveDB(); renderModuleTabs(); showToast('✓ 测试工况记录已保存并同步重算分值');
+    enterSingleChild(dimKey, childId);
+  }
+}
+function insertASSceneRow(vKey, dimKey, childId, insertIndex){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASSceneTestList(v, childId, child.name);
+  rows.splice(insertIndex, 0, {
+    seq:1, target:child.name, testSpeed:40, targetSpeed:0, overlap:'100%', ts:'18:10', braked:'刹停', hold:'保压', dist:'', collSpeed:'-'
+  });
+  saveDB(); showToast('✓ 已插入新测试工况行');
+  enterSingleChild(dimKey, childId);
+}
+function deleteASSceneRow(vKey, dimKey, childId, idx){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASSceneTestList(v, childId, child.name);
+  rows.splice(idx, 1);
+  saveDB(); showToast('✓ 已删除该条测试工况');
+  enterSingleChild(dimKey, childId);
+}
+
+function editASFalseField(vKey, dimKey, childId, idx, field, val){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASFalseIssueList(v, childId, child.name);
+  if(rows[idx]){
+    rows[idx][field] = val.trim();
+    saveDB(); showToast('✓ Issue 记录已保存');
+    enterSingleChild(dimKey, childId);
+  }
+}
+function insertASFalseRow(vKey, dimKey, childId, insertIndex){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASFalseIssueList(v, childId, child.name);
+  rows.splice(insertIndex, 0, {
+    code:`Issue-00${rows.length+4}`, date:'20260606', car:'639', ver:'v2.38.1320-hotfix5-step2',
+    ticket:'', triggerTime:'', desc:'', targetCat:'CAR', trigFn:child.name.replace('误触发',''), trigType:'TP'
+  });
+  saveDB(); showToast('✓ 已插入新 Issue 行');
+  enterSingleChild(dimKey, childId);
+}
+function deleteASFalseRow(vKey, dimKey, childId, idx){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[cIdx];
+  const rows = getASFalseIssueList(v, childId, child.name);
+  rows.splice(idx, 1);
+  saveDB(); showToast('✓ 已删除该条 Issue 记录');
+  enterSingleChild(dimKey, childId);
+}
+
+/* ================= 行车模块问题清单：插入空白行 / 编辑 / 删除 ================= */
+function insertIssueAt(vKey, dimKey, childId, insertIndex){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const list = getIssueList(v, childId, curModule);
+  const newRow = {
+    fn: '',
+    ts: '',
+    desc: '',
+    cat: '',
+    tk: ''
+  };
+  list.splice(insertIndex, 0, newRow);
+
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  if(cIdx >= 0){
+    v.modChildren[curModule][dimKey][cIdx] = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+    recalcHierarchyForVehicle(v, curModule, 'issue', dimKey);
+  }
+  saveDB(); renderModuleTabs();
+  showToast(`✓ 已在第 ${insertIndex + 1} 行插入新空白行`);
+  enterSingleChild(dimKey, childId);
+}
+
+function editIssueField(vKey, dimKey, childId, idx, field, val){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const list = getIssueList(v, childId, curModule);
+  if(list[idx]){
+    list[idx][field] = val.trim();
+    const dim = findDim(dimKey);
+    const cIdx = dim.children.findIndex(c=>c.id===childId);
+    if(cIdx >= 0){
+      v.modChildren[curModule][dimKey][cIdx] = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+      recalcHierarchyForVehicle(v, curModule, 'issue', dimKey);
+    }
+    saveDB(); renderModuleTabs(); showToast('✓ 问题记录已保存并同步重算分值');
+  }
+}
+
+function changeIssueSelect(vKey, dimKey, childId, idx, field, val){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const list = getIssueList(v, childId, curModule);
+  if(list[idx]){
+    list[idx][field] = val;
+    const dim = findDim(dimKey);
+    const cIdx = dim.children.findIndex(c=>c.id===childId);
+    if(cIdx >= 0){
+      v.modChildren[curModule][dimKey][cIdx] = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+      recalcHierarchyForVehicle(v, curModule, 'issue', dimKey);
+    }
+    saveDB(); renderModuleTabs();
+    showToast('✓ 类别已更新，统计图与各级指标分值已实时重算');
+    enterSingleChild(dimKey, childId);
+  }
+}
+
+function syncChildScoreFromIssues(vKey, dimKey, childId, cIdx){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const newScore = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+  v.modChildren[curModule][dimKey][cIdx] = newScore;
+  recalcHierarchyForVehicle(v, curModule, 'issue', dimKey);
+  saveDB(); renderModuleTabs();
+  showToast(`✓ 已按分值计算规则更新子项得分为 ${newScore} 分，并同步上级总分`);
+  enterSingleChild(dimKey, childId);
+}
+
+function deleteIssueRow(vKey, dimKey, childId, idx){
+  if(!isAdmin) return;
+  const v = DB.vehicles.find(x=>x.key===vKey);
+  const list = getIssueList(v, childId, curModule);
+  list.splice(idx, 1);
+  const dim = findDim(dimKey);
+  const cIdx = dim.children.findIndex(c=>c.id===childId);
+  if(cIdx >= 0){
+    v.modChildren[curModule][dimKey][cIdx] = calcChildScoreFromIssues(v, curModule, dimKey, childId);
+    recalcHierarchyForVehicle(v, curModule, 'issue', dimKey);
+  }
+  saveDB(); renderModuleTabs();
+  showToast('✓ 已删除该条问题并同步重算分值');
+  enterSingleChild(dimKey, childId);
+}
+
+/* ================= 多车对比：一级 ================= */
+function enterCompare(){
+  if(checkedKeys.size < 2) return;
+  cmpVehicles = DB.vehicles.filter(v=>checkedKeys.has(v.key));
+  view = 'm1'; showSubChartSingle();
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('breadcrumb').innerHTML =
+    `首页 / <b>多车对比</b>（${cmpVehicles.map(v=>v.name).join(' vs ')} · ${modMeta().name}）`;
+
+  const dims = allDims();
+  setChartHeight('A', dims.length);
+  document.getElementById('headA').innerHTML = `${modMeta().icon} ${modMeta().name} · 一级维度多车对比<span class="sub">点击雷达图顶点或表格维度名进入二级指标对比</span>`;
+  const valuesOf = cmpVehicles.map(v=>dims.map(d=>getDimScore(v, d.key)));
+  charts.A.setOption(radarMultiOption(dims, valuesOf, cmpVehicles), true);
+  bindHit('A', dims, valuesOf, k=>enterCompareDim(k), d=>d.key);
+
+  document.getElementById('panelA').innerHTML = `
+    <table class="cmp-table">
+      <tr><th>${modMeta().short}维度 (权重)</th>${cmpVehicles.map(v=>`<th style="color:${v.color}">${v.name}<br><span style="font-size:11.5px;font-weight:normal;">路线:${getVehicleRouteObj(v,curModule).code}</span></th>`).join('')}</tr>
+      ${dims.map(d=>`<tr>
+        <td data-doc-key="dim:${curModule}:${d.key}" data-doc-title="${d.name}" data-doc-desc="${d.overview}" data-doc-tag="一级指标说明"
+            onclick="enterCompareDim('${d.key}')">${nameSpan(d.name, `editDimName('${d.key}',this)`)} (${d.weight}%)</td>
+        ${cmpVehicles.map(v=>`<td>${scoreCell(v.key, getDimScore(v, d.key), `editDimScore('${v.key}','${d.key}',this.value)`)}</td>`).join('')}
+      </tr>`).join('')}
+      <tr><th>模块综合分</th>${cmpVehicles.map(v=>`<th style="color:#e65c00">${getModTotalScore(v, curModule)}</th>`).join('')}</tr>
+    </table>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addDim()">➕ 新增一级指标</button></div>` : ''}`;
+}
+
+/* ================= 多车对比：二级 ================= */
+function enterCompareDim_(dimKey){
+  const dim = findDim(dimKey); if(!dim) return;
+  view = 'm2'; showSubChartSingle();
+  setChartHeight('A', dim.children.length);
+  document.getElementById('headA').innerHTML =
+    `${nameSpan(dim.name, `editDimName('${dimKey}',this)`)}<span class="sub">${modMeta().name} · 各车型二级指标对比雷达图</span>`;
+  document.getElementById('breadcrumb').innerHTML = `首页 / 车型对比 / <b>${dim.name}</b> · 二级指标对比`;
+
+  const valuesOf = cmpVehicles.map(v=>v.modChildren[curModule][dimKey]);
+  charts.A.setOption(radarMultiOption(dim.children, valuesOf, cmpVehicles), true);
+  bindHit('A', dim.children, valuesOf, id=>enterCompareChild(dimKey, id), c=>c.id);
+
+  document.getElementById('panelA').innerHTML = `
+    <table class="cmp-table">
+      <tr><th>二级指标 (权重)</th>${cmpVehicles.map(v=>`<th style="color:${v.color}">${v.name}</th>`).join('')}</tr>
+      ${dim.children.map((c,i)=>`<tr>
+        <td data-doc-key="child:${c.id}" data-doc-title="${c.name}" data-doc-desc="${c.overview}" data-doc-tag="二级指标说明"
+            onclick="enterCompareChild('${dimKey}','${c.id}')">${nameSpan(c.name, `editChildName('${dimKey}','${c.id}',this)`)} (${c.weight}%)</td>
+        ${cmpVehicles.map(v=>`<td>${scoreCell(v.key, v.modChildren[curModule][dimKey][i], `editChildScore('${v.key}','${dimKey}',${i},this.value)`)}</td>`).join('')}
+      </tr>`).join('')}
+    </table>
+    ${isAdmin ? `<div class="add-center"><button class="add-btn" onclick="addChild('${dimKey}')">➕ 在「${dim.name}」下新增二级指标</button></div>` : ''}`;
+}
+
+/* ================= 多车对比：三级 ================= */
+function enterCompareChild(dimKey, childId){
+  const dim = findDim(dimKey);
+  const idx = dim.children.findIndex(c=>c.id===childId);
+  const child = dim.children[idx];
+  lastChildId = childId;
+  view = 'm3';
+
+  const axisTxtColor = isDarkMode ? '#cbd5e1' : '#334155';
+  const splitLineColor = isDarkMode ? '#1e3452' : '#e2e8f0';
+
+  if(curModule !== 'driving'){
+    showSubChartSingle();
+    const detailsOf = cmpVehicles.map(v=>metricList(v, dim, child, curModule));
+    const cats = [], barData = [];
+    cmpVehicles.forEach((v,vi)=>{
+      detailsOf[vi].forEach(m=>{
+        cats.push(`${v.name} · ${m[0]}`);
+        barData.push({ value:m[1], itemStyle:{color:v.color} });
+      });
+    });
+    const max = adaptiveMax(barData.map(d=>d.value));
+    document.getElementById('chartA').style.height = Math.max(320, cats.length*40+100) + 'px';
+    charts.A.resize();
+    document.getElementById('headA').innerHTML = `${dim.name} → ${child.name}<span class="sub">各车型实测细项得分对比（${modMeta().name}）</span>`;
+    document.getElementById('breadcrumb').innerHTML = `首页 / 车型对比 / ${dim.name} / <b>${child.name}</b> · 细项对比`;
+    charts.A.setOption({
+      backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+      grid:{ left:'3%', right:'8%', top:24, bottom:20, containLabel:true },
+      xAxis:{ type:'value', max, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+      yAxis:{ type:'category', inverse:true, data:cats, axisLabel:{color:axisTxtColor,fontSize:12}, axisLine:{lineStyle:{color:'#94a3b8'}} },
+      series:[{ type:'bar', barWidth:'50%', label:{show:true,position:'right',color:axisTxtColor,fontSize:11.5,formatter:p=>p.value+' 分'}, itemStyle:{borderRadius:[0,4,4,0]}, data:barData }]
+    }, true);
+    document.getElementById('panelA').innerHTML = '';
+    return;
+  }
+
+  showSubChartDual();
+  document.getElementById('headA').innerHTML = `${dim.name} → ${child.name}<span class="sub">各对比车型「问题类别」数量对比（仅显示非0类别）</span>`;
+  document.getElementById('headB').innerHTML = `${dim.name} → ${child.name}<span class="sub">各对比车型「四大接管」次数对比（仅显示非0接管）</span>`;
+  document.getElementById('breadcrumb').innerHTML = `首页 / 车型对比 / ${dim.name} / <b>${child.name}</b> · 问题与接管对比`;
+
+  document.getElementById('chartA').style.height = '340px';
+  document.getElementById('chartB').style.height = '340px';
+  charts.A.resize(); charts.B.resize();
+
+  const activeCats = [...new Set(cmpVehicles.flatMap(v=>getIssueList(v, childId, 'driving').map(x=>x.cat)).filter(Boolean))];
+  const activeTks  = FOUR_TAKEOVERS.filter(tk=> cmpVehicles.some(v=>getIssueList(v, childId, 'driving').some(x=>x.tk===tk)) );
+
+  charts.A.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{ bottom:0, textStyle:{color:axisTxtColor} },
+    grid:{ left:'4%', right:'4%', top:24, bottom:40, containLabel:true },
+    xAxis:{ type:'category', data:activeCats, axisLabel:{color:axisTxtColor,fontWeight:600} },
+    yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+    series: cmpVehicles.map(v=>{
+      const iss = getIssueList(v, childId, 'driving');
+      return {
+        name: v.name, type:'bar',
+        data: activeCats.map(cat=> iss.filter(x=>x.cat===cat).length ),
+        itemStyle:{ color:v.color, borderRadius:[4,4,0,0] }
+      };
+    })
+  }, true);
+
+  charts.B.setOption({
+    backgroundColor:'transparent', tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{ bottom:0, textStyle:{color:axisTxtColor} },
+    grid:{ left:'4%', right:'4%', top:24, bottom:40, containLabel:true },
+    xAxis:{ type:'category', data:activeTks, axisLabel:{color:axisTxtColor,fontWeight:600} },
+    yAxis:{ type:'value', minInterval:1, axisLabel:{color:axisTxtColor}, splitLine:{lineStyle:{color:splitLineColor}} },
+    series: cmpVehicles.map(v=>{
+      const iss = getIssueList(v, childId, 'driving');
+      return {
+        name: v.name, type:'bar',
+        data: activeTks.map(tk=> iss.filter(x=>x.tk===tk).length ),
+        itemStyle:{ color:v.color, borderRadius:[4,4,0,0] }
+      };
+    })
+  }, true);
+
+  document.getElementById('panelA').innerHTML = '';
+  document.getElementById('panelB').innerHTML = '';
+  document.getElementById('s3ExtraBottom').innerHTML = `
+    <div class="detail-cards" style="margin-top:20px;">
+      ${cmpVehicles.map(v=>{
+        const iss = getIssueList(v, childId, 'driving');
+        return `
+          <div class="dcard">
+            <h3 style="color:${v.color}">${v.name} · ${child.name}（共 ${iss.length} 项问题）</h3>
+            <div style="margin-top:10px;text-align:right;">
+              <button class="upload-btn" onclick="curVehicle=DB.vehicles.find(x=>x.key==='${v.key}');enterSingleChild('${dimKey}','${childId}')">查看 ${v.name} 该子项问题清单 →</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ================= 视图路由与返回管理 ================= */
+function enterSingleDim(k){ lastDimKey = k; enterSingleDim_(k); }
+function enterCompareDim(k){ lastDimKey = k; enterCompareDim_(k); }
+function rerenderView(){
+  if(view==='subpage') renderModuleSubPage(curModule, curSubPage);
+  else if(view==='s1') enterSingle(curVehicle.key);
+  else if(view==='s2'){ const dim = findDim(lastDimKey);
+    if(dim) enterSingleDim_(lastDimKey); else enterSingle(curVehicle.key); }
+  else if(view==='s3'){ const dim = findDim(lastDimKey);
+    if(dim && dim.children.some(c=>c.id===lastChildId)) enterSingleChild(lastDimKey, lastChildId);
+    else if(dim) enterSingleDim_(lastDimKey); else renderHome(); }
+  else if(view==='m1') enterCompare();
+  else if(view==='m2'){ const dim = findDim(lastDimKey);
+    if(dim) enterCompareDim_(lastDimKey); else enterCompare(); }
+  else if(view==='m3'){ const dim = findDim(lastDimKey);
+    if(dim && dim.children.some(c=>c.id===lastChildId)) enterCompareChild(lastDimKey, lastChildId);
+    else if(dim) enterCompareDim_(lastDimKey); else renderHome(); }
+  else renderHome();
+}
+function goBack(){
+  if(view==='subpage') selectModuleMenu(curModule, 'results');
+  else if(view==='s1' || view==='m1') renderHome();
+  else if(view==='s2') enterSingle(curVehicle.key);
+  else if(view==='s3') enterSingleDim(lastDimKey);
+  else if(view==='m2') enterCompare();
+  else if(view==='m3') enterCompareDim(lastDimKey);
+  else renderHome();
+}
+window.addEventListener('resize', ()=>{
+  charts.A.resize(); charts.B.resize();
+  if(singleRadarChart) singleRadarChart.resize();
+  if(detailCatChart) detailCatChart.resize();
+  if(detailTkChart) detailTkChart.resize();
+});
+
+/* ================= 启动初始化 ================= */
+(function init(){
+  const s = localStorage.getItem('ia_session');
+  if(s === 'admin'){ isAdmin = true; userName = ADMIN_USER; enterApp(); }
+  else if(s === 'guest'){ isAdmin = false; userName = '访客'; enterApp(); }
+})();
+</script>
+</body>
+</html>  
